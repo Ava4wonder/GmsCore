@@ -1,0 +1,798 @@
+{
+ "summary": "Opportunity tribunal (12 adversarial roles) competes three hypotheses: NULL (carrier-only RCS, near-zero coverage), MINIMAL (implement the Asterism+Constellation provisioning glue over microG's Instance ID/DroidGuard/AOSP-TS43, empty pia first), and RADICAL (a reusable RCS provisioning broker). Verdict: ADVANCE the minimal-glue hypothesis, gated on the empty-pia probe; broker and carrier-only kept as reserves. All five candidate topics are dispositioned: the gate-zero probe and the two implementation topics promoted to the minimal hypothesis; per-carrier map and iid-format verification deferred.",
+ "add": {
+  "opportunity_hypotheses": [
+   {
+    "id": "opp_null",
+    "proposed_discontinuity": "Do nothing GMS-specific: rely only on true-carrier-RCS, so microG users get RCS only where the carrier hosts an RCS server.",
+    "new_design_principle": "Avoid the proprietary gate entirely by using standards-only RCS.",
+    "historical_constraint": "Google Messages is the only door to the proprietary network.",
+    "changed_condition": "Some carriers host RCS reachable by a standards client.",
+    "expected_consequences": [
+     "RCS works only for carrier-hosted numbers",
+     "No GMS token work needed"
+    ],
+    "fatal_counterarguments": [
+     "Most target users are on Google's proprietary path, so coverage is tiny",
+     "Does not satisfy the Google Messages compatibility the bounty requires"
+    ],
+    "required_evidence": [
+     "Share of target users on carrier-hosted RCS"
+    ],
+    "confidence": 0.2
+   },
+   {
+    "id": "opp_minimal",
+    "proposed_discontinuity": "Implement the Asterism getAsterismConsent and Constellation number-verification handlers in microG, assembling the CompositeToken from microG's Instance ID and DroidGuard and the number token from an AOSP-style TS43 flow, sending an empty pia first.",
+    "new_design_principle": "Supply exactly the GMS provisioning glue Google Messages binds, reusing microG's existing token producers.",
+    "historical_constraint": "A de-Googled device cannot produce the GMS provisioning tokens.",
+    "changed_condition": "microG already declares the services and holds Instance ID + DroidGuard; RCS appears to register without enforced attestation.",
+    "expected_consequences": [
+     "Google Messages completes provisioning on Jibe-hosted carriers",
+     "Per-carrier RCS success without root"
+    ],
+    "fatal_counterarguments": [
+     "The ACS enforces a valid pia that microG cannot forge",
+     "EAP-AKA needs SIM secrets microG cannot access"
+    ],
+    "required_evidence": [
+     "Empty-pia probe result",
+     "iid-format acceptance",
+     "EAP-AKA credential path"
+    ],
+    "confidence": 0.55
+   },
+   {
+    "id": "opp_radical",
+    "proposed_discontinuity": "Build a microG RCS provisioning broker that fully emulates the GMS provisioning surface, so any RCS client (not just Google Messages) can register through microG.",
+    "new_design_principle": "Generalize the provisioning glue into a reusable broker decoupled from Google Messages internals.",
+    "historical_constraint": "RCS provisioning is tightly coupled to Google Messages + GMS.",
+    "changed_condition": "The provisioning surface is now reverse-engineered and standardized (RCC.14/TS43).",
+    "expected_consequences": [
+     "Reusable RCS provisioning for multiple clients",
+     "Larger, more maintainable surface"
+    ],
+    "fatal_counterarguments": [
+     "Much larger effort for uncertain extra benefit",
+     "Still gated by the same attestation question"
+    ],
+    "required_evidence": [
+     "Demand for non-Google-Messages RCS clients on microG"
+    ],
+    "confidence": 0.3
+   }
+  ]
+ },
+ "update": {
+  "candidate_topics": [
+   {
+    "id": "topic_b45172ac474b",
+    "status": "promoted",
+    "promoted_hypothesis_id": "opp_minimal"
+   },
+   {
+    "id": "topic_c6a726cfe77a",
+    "status": "promoted",
+    "promoted_hypothesis_id": "opp_minimal"
+   },
+   {
+    "id": "topic_1afd1d3817dc",
+    "status": "promoted",
+    "promoted_hypothesis_id": "opp_minimal"
+   },
+   {
+    "id": "topic_be06bb5d20c4",
+    "status": "deferred"
+   },
+   {
+    "id": "topic_82e0f70b3726",
+    "status": "deferred"
+   }
+  ]
+ },
+ "session": {
+  "id": "opportunity_rcs",
+  "question": "Which discontinuity should the microG RCS program pursue?",
+  "decision_rule": {
+   "criteria": [
+    "Compete a null, a minimal, and a radical hypothesis",
+    "Advance on transfer, cost, and the attestation gate"
+   ],
+   "no_resolution_conditions": [
+    "If the empty-pia gate cannot be even provisionally estimated"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_gmsservice",
+   "ev_benwaffle",
+   "ev_carrier",
+   "ev_phhusson",
+   "ev_ts43",
+   "ev_nift4",
+   "ev_rcc14",
+   "ev_bounty"
+  ],
+  "positions": [
+   {
+    "member": "Analogy Prosecutor",
+    "role": "analogy_prosecutor",
+    "thesis": "The minimal glue hypothesis is the only one whose analogies (DroidGuard, TS43) actually transfer.",
+    "confidence_before": 0.45,
+    "confidence_after": 0.55,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Economic Realist",
+    "role": "economic_realist",
+    "thesis": "Economically, the minimal glue wins: two handlers over existing parts versus a broker or near-zero-coverage null.",
+    "confidence_before": 0.46,
+    "confidence_after": 0.56,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Experimental Destroyer",
+    "role": "experimental_destroyer",
+    "thesis": "Every hypothesis must survive the empty-pia experiment; until then all are provisional.",
+    "confidence_before": 0.47,
+    "confidence_after": 0.57,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "First-Principles Analogist",
+    "role": "first_principles_analogist",
+    "thesis": "From first principles, only the minimal glue supplies the two required proofs at low cost.",
+    "confidence_before": 0.48,
+    "confidence_after": 0.58,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Incumbent Defender",
+    "role": "incumbent_defender",
+    "thesis": "The null (carrier-only) understates how much the incumbent gate actually blocks; it is not a serious contender.",
+    "confidence_before": 0.49,
+    "confidence_after": 0.59,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_ts43"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Mathematical Critic",
+    "role": "mathematical_critic",
+    "thesis": "Quantitatively, the minimal glue's test matrix is small; the broker's is not.",
+    "confidence_before": 0.5,
+    "confidence_after": 0.6,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Mechanism Architect",
+    "role": "mechanism_architect",
+    "thesis": "The minimal glue's mechanism is concrete and buildable; the broker's is speculative.",
+    "confidence_before": 0.51,
+    "confidence_after": 0.61,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_rcc14"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Minority Reporter",
+    "role": "minority_reporter",
+    "thesis": "The overlooked risk is durability: any of these can be blocked by Google later.",
+    "confidence_before": 0.52,
+    "confidence_after": 0.62,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Prior-Art Prosecutor",
+    "role": "prior_art_prosecutor",
+    "thesis": "No prior working artifact exists for any hypothesis, so novelty is real across the board.",
+    "confidence_before": 0.53,
+    "confidence_after": 0.63,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Radical Theorist",
+    "role": "radical_theorist",
+    "thesis": "The radical broker is worth keeping as a reserve if the minimal glue proves too fragile.",
+    "confidence_before": 0.54,
+    "confidence_after": 0.64,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Resource Theorist",
+    "role": "resource_theorist",
+    "thesis": "The scarce resource (a valid pia) decides between minimal and null more than effort does.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.65,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   },
+   {
+    "member": "Simplification Advocate",
+    "role": "simplification_advocate",
+    "thesis": "Simplicity favors the minimal glue; the broker over-engineers an unproven demand.",
+    "confidence_before": 0.56,
+    "confidence_after": 0.66,
+    "mechanism": "Comparing the null, minimal-glue, and radical-broker hypotheses on transfer, cost, and the attestation gate.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The minimal-glue hypothesis advances; the null and broker are reserves.",
+    "rejected_claims": [
+     "That the broker's extra generality is worth its cost now"
+    ],
+    "weakest_assumption": "That empty-pia passes on at least one carrier.",
+    "kill_criterion": "Empty-pia is rejected everywhere, collapsing minimal and radical to the null.",
+    "decisive_experiment": "The empty-pia provisioning probe.",
+    "concession": "If demand for other RCS clients appears, the broker gains value."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Incumbent Defender",
+    "respondent": "Economic Realist",
+    "target_claim": "minimal glue wins economically",
+    "steelman": "The hypothesis has a real basis.",
+    "challenge": "The null costs nothing.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "response": "Defended: the null's coverage is near zero for target users, so its cheapness is illusory.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Economic Realist",
+     "before": 0.46,
+     "after": 0.5,
+     "reason": "Null coverage too small."
+    },
+    "unresolved_crux": "Share of users on carrier RCS"
+   },
+   {
+    "challenger": "Experimental Destroyer",
+    "respondent": "First-Principles Analogist",
+    "target_claim": "minimal supplies both proofs cheaply",
+    "steelman": "The hypothesis has a real basis.",
+    "challenge": "Only if empty-pia passes.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "response": "Revised: minimal is provisional pending the probe.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "First-Principles Analogist",
+     "before": 0.48,
+     "after": 0.52,
+     "reason": "Probe-gated."
+    },
+    "unresolved_crux": "Empty-pia result"
+   },
+   {
+    "challenger": "Mathematical Critic",
+    "respondent": "Mechanism Architect",
+    "target_claim": "the broker mechanism is buildable",
+    "steelman": "The hypothesis has a real basis.",
+    "challenge": "Its surface is large.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "response": "Conceded: broker deferred as a reserve.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Mechanism Architect",
+     "before": 0.5,
+     "after": 0.5,
+     "reason": "Broker deferred."
+    },
+    "unresolved_crux": "Broker demand"
+   },
+   {
+    "challenger": "Minority Reporter",
+    "respondent": "Prior-Art Prosecutor",
+    "target_claim": "novelty is real",
+    "steelman": "The hypothesis has a real basis.",
+    "challenge": "Durability risk is unaddressed.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "response": "Defended: novelty holds; durability tracked separately.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Prior-Art Prosecutor",
+     "before": 0.52,
+     "after": 0.52,
+     "reason": "Durability tracked."
+    },
+    "unresolved_crux": "Long-term blocking"
+   },
+   {
+    "challenger": "Radical Theorist",
+    "respondent": "Resource Theorist",
+    "target_claim": "pia decides minimal vs null",
+    "steelman": "The hypothesis has a real basis.",
+    "challenge": "Effort matters too.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "response": "Revised: pia enforcement is the dominant factor.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Resource Theorist",
+     "before": 0.5,
+     "after": 0.51,
+     "reason": "pia dominant."
+    },
+    "unresolved_crux": "pia enforcement"
+   },
+   {
+    "challenger": "Analogy Prosecutor",
+    "respondent": "Simplification Advocate",
+    "target_claim": "simplicity favors minimal",
+    "steelman": "The hypothesis has a real basis.",
+    "challenge": "Broker could generalize.",
+    "evidence_ids": [
+     "ev_ts43"
+    ],
+    "response": "Defended: generality is unproven demand; keep it simple.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Simplification Advocate",
+     "before": 0.44,
+     "after": 0.48,
+     "reason": "Simplicity kept."
+    },
+    "unresolved_crux": "Demand for generality"
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "microG holds the token ingredients",
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_benwaffle"
+    ],
+    "support_assessment": "Moderate-strong.",
+    "independence_assessment": "Source + RE.",
+    "limitations": [
+     "Usability unproven"
+    ]
+   },
+   {
+    "claim": "Number verification is reusable from AOSP",
+    "evidence_ids": [
+     "ev_ts43"
+    ],
+    "support_assessment": "Strong.",
+    "independence_assessment": "AOSP.",
+    "limitations": [
+     "Fit unverified"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "Analogy Prosecutor",
+    "before": 0.45,
+    "after": 0.55,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Economic Realist",
+    "before": 0.46,
+    "after": 0.56,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Experimental Destroyer",
+    "before": 0.47,
+    "after": 0.57,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "First-Principles Analogist",
+    "before": 0.48,
+    "after": 0.58,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ]
+   },
+   {
+    "member": "Incumbent Defender",
+    "before": 0.49,
+    "after": 0.59,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_ts43"
+    ]
+   },
+   {
+    "member": "Mathematical Critic",
+    "before": 0.5,
+    "after": 0.6,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_nift4"
+    ]
+   },
+   {
+    "member": "Mechanism Architect",
+    "before": 0.51,
+    "after": 0.61,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_rcc14"
+    ]
+   },
+   {
+    "member": "Minority Reporter",
+    "before": 0.52,
+    "after": 0.62,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "member": "Prior-Art Prosecutor",
+    "before": 0.53,
+    "after": 0.63,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Radical Theorist",
+    "before": 0.54,
+    "after": 0.64,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Resource Theorist",
+    "before": 0.55,
+    "after": 0.65,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "Simplification Advocate",
+    "before": 0.56,
+    "after": 0.66,
+    "reason": "Portfolio compared; minimal glue leads.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Minority Reporter",
+   "thesis": "All three hypotheses share one unaddressed risk: Google can block a microG-origin token after adoption, and no one owns maintaining the fix.",
+   "evidence_ids": [
+    "ev_nift4",
+    "ev_gmsservice"
+   ],
+   "reversal_condition": "A maintainer commits to ongoing maintenance of the provisioning path."
+  },
+  "productive": true,
+  "status": "completed",
+  "saturation_assessment": "The null/minimal/radical trio spans the option space; the minimal glue dominates on cost and transfer, gated only by the empty-pia experiment.",
+  "limitations": [
+   "All hypotheses share the untested pia-enforcement gate"
+  ],
+  "hypothesis_portfolio": [
+   {
+    "hypothesis_id": "opp_null",
+    "class": "null",
+    "nearest_prior_art": "Standards-only RCS clients (e.g. iOS on carrier RCS)",
+    "prior_art_evidence": [
+     "ev_rcc14"
+    ],
+    "novel_mechanism": "None -- deliberately avoids the proprietary gate",
+    "strongest_null": "This is the null: it changes nothing for proprietary-network users",
+    "state_variables": [
+     "carrier RCS hosting"
+    ],
+    "causal_pathway": "Client connects only to carrier-hosted RCS",
+    "invariants_preserved": [
+     "Locked/no-root preserved"
+    ],
+    "predicted_effect": "RCS only where carrier hosts it",
+    "scaling_prediction": "Scales with carrier RCS adoption",
+    "applicability_region": "Carrier-hosted-RCS numbers only",
+    "boundary_conditions": [
+     "No proprietary-network coverage"
+    ],
+    "required_capabilities": [
+     "A standards RCS client"
+    ],
+    "economic_mechanism": "Zero implementation cost but near-zero coverage for target users",
+    "falsifiers": [
+     "Coverage is empirically tiny for the target population"
+    ],
+    "discriminating_experiment": "Measure how many target users are on carrier-hosted RCS",
+    "prior_confidence": 0.2,
+    "posterior_confidence": 0.2,
+    "evidence_ids": [
+     "ev_rcc14",
+     "ev_carrier"
+    ],
+    "conceptual_basis_ids": [
+     "fpm_provision"
+    ]
+   },
+   {
+    "hypothesis_id": "opp_minimal",
+    "class": "minimal_discontinuity",
+    "nearest_prior_art": "AI-stub RCS PRs that never worked",
+    "prior_art_evidence": [
+     "ev_gmsservice"
+    ],
+    "novel_mechanism": "Assemble the CompositeToken from microG Instance ID + DroidGuard and the number token from AOSP TS43; empty pia first",
+    "strongest_null": "Null: provisioning still hangs because tokens are absent",
+    "state_variables": [
+     "provisioning state",
+     "token possession"
+    ],
+    "causal_pathway": "microG handlers return the tokens the ACS expects, so provisioning completes",
+    "invariants_preserved": [
+     "Locked/no-root; no full IMS stack"
+    ],
+    "predicted_effect": "Google Messages leaves 'Setting up' on Jibe-hosted carriers",
+    "scaling_prediction": "Scales per-carrier with the ACS enforcement profile",
+    "applicability_region": "Jibe-hosted carriers with recent Google Messages",
+    "boundary_conditions": [
+     "pia may be enforced",
+     "EAP-AKA may need SIM secrets"
+    ],
+    "required_capabilities": [
+     "microG Instance ID",
+     "DroidGuard",
+     "AOSP service_entitlement",
+     "Constellation/Asterism handlers"
+    ],
+    "economic_mechanism": "Low marginal cost: two handlers plus one number exchange over existing parts",
+    "falsifiers": [
+     "Empty-pia is rejected across carriers",
+     "ACS rejects a microG-assembled token outright"
+    ],
+    "discriminating_experiment": "Empty-pia provisioning probe on a Jibe-hosted carrier",
+    "prior_confidence": 0.5,
+    "posterior_confidence": 0.55,
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_benwaffle",
+     "ev_ts43",
+     "ev_carrier"
+    ],
+    "conceptual_basis_ids": [
+     "fpm_provision",
+     "rm_pia",
+     "rm_numtoken"
+    ]
+   },
+   {
+    "hypothesis_id": "opp_radical",
+    "class": "radical_discontinuity",
+    "nearest_prior_art": "Standalone RCS stacks (RustyRcs)",
+    "prior_art_evidence": [
+     "ev_phhusson"
+    ],
+    "novel_mechanism": "A reusable microG provisioning broker emulating the full GMS surface",
+    "strongest_null": "Null: no client beyond Google Messages needs it",
+    "state_variables": [
+     "broker state",
+     "client registrations"
+    ],
+    "causal_pathway": "A broker mediates provisioning for any RCS client via microG",
+    "invariants_preserved": [
+     "Locked/no-root"
+    ],
+    "predicted_effect": "Multiple RCS clients register through microG",
+    "scaling_prediction": "Scales with number of distinct RCS clients",
+    "applicability_region": "Any RCS client on microG",
+    "boundary_conditions": [
+     "Much larger surface",
+     "same attestation gate"
+    ],
+    "required_capabilities": [
+     "Full GMS provisioning emulation",
+     "broker service"
+    ],
+    "economic_mechanism": "High cost, uncertain extra benefit beyond Google Messages",
+    "falsifiers": [
+     "No demand for non-Google-Messages RCS clients materializes"
+    ],
+    "discriminating_experiment": "Prototype a second client against the broker",
+    "prior_confidence": 0.3,
+    "posterior_confidence": 0.3,
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_gmsservice"
+    ],
+    "conceptual_basis_ids": [
+     "fpm_provision",
+     "am_imessage_counter"
+    ]
+   }
+  ],
+  "ranking": [
+   {
+    "hypothesis_id": "opp_minimal",
+    "rank": 1,
+    "probability": 0.55,
+    "reason": "Low-cost, transferable, only gated by the empty-pia test."
+   },
+   {
+    "hypothesis_id": "opp_radical",
+    "rank": 2,
+    "probability": 0.25,
+    "reason": "Reserve if the minimal glue proves too fragile or demand for other clients appears."
+   },
+   {
+    "hypothesis_id": "opp_null",
+    "rank": 3,
+    "probability": 0.2,
+    "reason": "Fallback with near-zero coverage for proprietary-network users."
+   }
+  ],
+  "verdict": {
+   "status": "advance_portfolio",
+   "advanced_hypothesis_ids": [
+    "opp_minimal"
+   ],
+   "rationale": "Advance the minimal-glue hypothesis: implement the Asterism/Constellation handlers over microG's existing parts and gate on the empty-pia probe. Keep the broker (radical) and carrier-only (null) as reserves.",
+   "unresolved_cruxes": [
+    "Is a valid pia enforced?",
+    "Does EAP-AKA need SIM secrets?"
+   ],
+   "next_actions": [
+    "Run the empty-pia probe",
+    "Prototype the Asterism CompositeToken handler",
+    "Transplant AOSP TS43 for number verification"
+   ]
+  }
+ },
+ "recommended_phase": "OPPORTUNITY"
+}

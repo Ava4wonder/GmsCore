@@ -1,0 +1,382 @@
+{
+ "summary": "Framing tribunal (evidence prosecutor, rescue theorist, scientific falsifier, tribunal chair) on whether 'fix microG to enable Google Messages RCS' survived. Verdict: HOLDS_NARROWED. The blocker is a concrete, bounded microG gap (unimplemented Asterism/Constellation provisioning handlers), not a full IMS stack (killed) and not necessarily an attestation wall (killed as a certainty, retained as a risk). Narrowed to: implement the named GMS glue, reuse AOSP's TS43 for number verification, define success per-carrier, and resolve pia-enforcement first via an empty-pia probe. The falsifier's minority report keeps the attestation risk explicit.",
+ "session": {
+  "id": "framing_adjud_rcs",
+  "anchor_inquiry_id": "socratic_inquirie_e6973a9f1058",
+  "question": "Did the original framing -- that the fix is a change to microG letting Google Messages complete RCS -- survive archaeology and elenchus, or must it be replaced?",
+  "decision_rule": {
+   "criteria": [
+    "Hold only if the blocker is a concrete, bounded microG gap",
+    "Narrow if part of the framing is contingent on an unresolved risk",
+    "Overturn if the blocker is an unforgeable attestation with no microG path"
+   ],
+   "no_resolution_conditions": [
+    "If the attestation-enforcement question cannot be even provisionally bounded from existing evidence"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_gmsservice",
+   "ev_manifest",
+   "ev_nohandler",
+   "ev_benwaffle",
+   "ev_phhusson",
+   "ev_carrier",
+   "ev_rcc14",
+   "ev_ts43"
+  ],
+  "positions": [
+   {
+    "member": "Evidence Prosecutor",
+    "role": "evidence_prosecutor",
+    "thesis": "The record shows a specific, missing microG implementation (Asterism/Constellation handlers), so the original 'fix microG' framing holds but must be narrowed to that named surface.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.78,
+    "mechanism": "microG declares Constellation/Asterism/RCS and registers their manifest actions but implements no handler, so provisioning binds succeed and then stall.",
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_manifest",
+     "ev_nohandler"
+    ],
+    "counter_evidence_ids": [
+     "ev_carrier"
+    ],
+    "prediction": "Implementing getAsterismConsent plus a Constellation number-verification token will let provisioning complete on a Jibe-hosted carrier.",
+    "rejected_claims": [
+     "That the blocker is a full IMS/VoLTE stack microG lacks"
+    ],
+    "weakest_assumption": "That no handler exists in an unindexed module.",
+    "kill_criterion": "A local clone reveals an existing Constellation/Asterism handler, or provisioning fails before any GMS bind.",
+    "decisive_experiment": "Clone microG and grep the full tree for the service handlers; capture the provisioning bind sequence on a device.",
+    "concession": "The absence rests on code search, not yet a full local build."
+   },
+   {
+    "member": "Rescue Theorist",
+    "role": "rescue_theorist",
+    "thesis": "The framing is rescued because RCS is observed registering without enforced integrity and microG already holds the token ingredients (FCM Instance ID, DroidGuard).",
+    "confidence_before": 0.5,
+    "confidence_after": 0.6,
+    "mechanism": "If the ACS does not enforce the pia_token, microG can assemble the CompositeToken from its existing Instance ID and a placeholder pia, and supply the EAP-AKA number token via an AOSP-style TS43 flow.",
+    "evidence_ids": [
+     "ev_carrier",
+     "ev_benwaffle",
+     "ev_ts43"
+    ],
+    "counter_evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "prediction": "An empty or DroidGuard-generated pia_token will still pass provisioning on at least one carrier.",
+    "rejected_claims": [
+     "That a de-Googled device can never present the required provisioning tokens"
+    ],
+    "weakest_assumption": "That pia is carried but not enforced.",
+    "kill_criterion": "The ACS rejects provisioning whenever pia is empty or forged.",
+    "decisive_experiment": "Send provisioning with an empty pia_token and observe accept vs 403.",
+    "concession": "If attestation is enforced everywhere, the rescue fails and only true-carrier-RCS numbers remain reachable."
+   },
+   {
+    "member": "Scientific Falsifier",
+    "role": "scientific_falsifier",
+    "thesis": "The framing is provisional and falsifiable: a single enforced pia_token would cap it, so it must not be declared to hold until the empty-pia test passes.",
+    "confidence_before": 0.45,
+    "confidence_after": 0.5,
+    "mechanism": "A key-signed attestation cannot be forged without the signing key; if the ACS checks it, no microG glue suffices.",
+    "evidence_ids": [
+     "ev_benwaffle",
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [
+     "ev_carrier"
+    ],
+    "prediction": "There exists at least one carrier/app-version where provisioning demands a valid Play Integrity token and microG fails.",
+    "rejected_claims": [
+     "That the thread's 'no attestation needed' reports generalize to all carriers"
+    ],
+    "weakest_assumption": "That the reported no-integrity successes were correctly observed.",
+    "kill_criterion": "Empty-pia provisioning succeeds across multiple carriers, showing attestation is not enforced.",
+    "decisive_experiment": "Run the empty-pia provisioning across several carriers and record the pass rate.",
+    "concession": "If empty-pia passes broadly, the falsification target is removed and the framing holds."
+   },
+   {
+    "member": "Tribunal Chair",
+    "role": "tribunal_chair",
+    "thesis": "The framing holds in narrowed form: build the named GMS glue, measure success per-carrier, and treat pia-enforcement as the explicit gating risk to resolve first.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.7,
+    "mechanism": "Weighing prosecutor and rescue against the falsifier: the surface is small and named, the ingredients exist, and the one fatal risk is isolated into a first experiment.",
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_ts43",
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "prediction": "A narrowed program (two handlers + TS43 number token, pia-enforcement tested first) yields per-carrier RCS success without root.",
+    "rejected_claims": [
+     "That the framing should be discarded in favor of building an independent standards-only RCS client"
+    ],
+    "weakest_assumption": "That per-carrier success is an acceptable bar for the bounty.",
+    "kill_criterion": "pia enforcement proves universal, making the microG path infeasible for the proprietary network.",
+    "decisive_experiment": "Stage the empty-pia test as gate zero before any handler build.",
+    "concession": "Universal success is not promised; carrier dependence is inherent."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Scientific Falsifier",
+    "respondent": "Rescue Theorist",
+    "target_claim": "pia is carried but not enforced",
+    "steelman": "Field reports do show RCS registering without Device/Strong Integrity, which is real evidence.",
+    "challenge": "Those reports may reflect true-carrier-RCS numbers that never touch the proprietary attestation gate; they do not prove the proprietary path skips pia.",
+    "evidence_ids": [
+     "ev_carrier",
+     "ev_benwaffle"
+    ],
+    "response": "Conceded that the passing cases may be carrier-RCS; the empty-pia test is required before claiming the proprietary path is open.",
+    "outcome": "unresolved",
+    "confidence_change": {
+     "member": "Rescue Theorist",
+     "before": 0.6,
+     "after": 0.55,
+     "reason": "The carrier-RCS confound weakens the no-enforcement inference."
+    },
+    "unresolved_crux": "Whether the observed successes were proprietary-network or true-carrier registrations."
+   },
+   {
+    "challenger": "Evidence Prosecutor",
+    "respondent": "Scientific Falsifier",
+    "target_claim": "the framing must not be declared to hold",
+    "steelman": "An enforced attestation would indeed be fatal and cannot be forged.",
+    "challenge": "Regardless of pia, the code shows the handlers are simply missing; that part of the framing (a concrete microG gap) is established independently of the attestation question.",
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_nohandler"
+    ],
+    "response": "Accepted that the missing-handler fact stands; the falsification target is specifically the attestation-enforcement sub-claim, not the whole framing.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Scientific Falsifier",
+     "before": 0.45,
+     "after": 0.5,
+     "reason": "The missing-handler fact is independent of pia enforcement."
+    },
+    "unresolved_crux": "Whether closing the handler gap is sufficient, or necessary-but-not-sufficient due to pia."
+   },
+   {
+    "challenger": "Tribunal Chair",
+    "respondent": "Evidence Prosecutor",
+    "target_claim": "the surface is just two handlers",
+    "steelman": "The service map and token structure do point to a small surface.",
+    "challenge": "The EAP-AKA number token may need SIM secrets or a Google JWT path, which would enlarge the surface beyond two handlers.",
+    "evidence_ids": [
+     "ev_ts43",
+     "ev_phhusson"
+    ],
+    "response": "Revised to 'two handlers plus one number-verification exchange whose credential path is still open'.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Evidence Prosecutor",
+     "before": 0.78,
+     "after": 0.74,
+     "reason": "Number-verification credential path adds uncertainty to the surface size."
+    },
+    "unresolved_crux": "Whether EAP-AKA needs SIM-level credentials microG cannot supply."
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "microG declares but does not implement the RCS provisioning services",
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_manifest",
+     "ev_nohandler"
+    ],
+    "support_assessment": "Strong: three independent source reads plus a negative code search.",
+    "independence_assessment": "All from the same repo but different files/methods.",
+    "limitations": [
+     "Code search may miss unindexed modules"
+    ]
+   },
+   {
+    "claim": "The provisioning header is a CompositeToken from the Asterism API",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "support_assessment": "Moderate: a single detailed reverse-engineering report.",
+    "independence_assessment": "Single source; corroborated only by the Samsung parallel it cites.",
+    "limitations": [
+     "Not independently reproduced"
+    ]
+   },
+   {
+    "claim": "Number verification is the standard TS43/EAP-AKA flow",
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_ts43",
+     "ev_rcc14"
+    ],
+    "support_assessment": "Moderate-strong: expert mapping plus a named AOSP library plus the GSMA section.",
+    "independence_assessment": "Two partially independent sources (phhusson, AOSP).",
+    "limitations": [
+     "Section numbers via phhusson; full spec not retrieved"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "Evidence Prosecutor",
+    "before": 0.6,
+    "after": 0.74,
+    "reason": "Missing-handler fact held under cross-examination; surface slightly enlarged by number-verification uncertainty.",
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_nohandler"
+    ]
+   },
+   {
+    "member": "Rescue Theorist",
+    "before": 0.5,
+    "after": 0.55,
+    "reason": "Rescue survives but weakened by the carrier-RCS confound in the no-enforcement evidence.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "Scientific Falsifier",
+    "before": 0.45,
+    "after": 0.5,
+    "reason": "Conceded the missing-handler fact is independent; attestation enforcement remains the live falsifier.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Tribunal Chair",
+    "before": 0.55,
+    "after": 0.7,
+    "reason": "A narrowed program with pia-enforcement as gate zero reconciles the panel.",
+    "evidence_ids": [
+     "ev_ts43",
+     "ev_carrier"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Scientific Falsifier",
+   "thesis": "Until the empty-pia test passes on the proprietary network, the framing should be treated as unproven, not merely narrowed.",
+   "evidence_ids": [
+    "ev_benwaffle",
+    "ev_carrier"
+   ],
+   "reversal_condition": "Empty-pia provisioning succeeds on a proprietary-network (non-carrier-RCS) number."
+  },
+  "productive": true,
+  "status": "completed",
+  "elenchus_session_ids": [
+   "progressive_elenchus_session_700e68129cf1"
+  ],
+  "archaeology_search_ids": [
+   "arch_rcs_gap"
+  ],
+  "residual_uncertainties": [
+   "Whether a valid pia_token is enforced by the ACS",
+   "Whether microG's Instance ID token matches the iid_token format",
+   "Whether EAP-AKA needs SIM secrets"
+  ],
+  "narrowed_scope": [
+   "Implement the specific GMS provisioning glue Google Messages binds: Asterism getAsterismConsent (CompositeToken{iid,pia}) and Constellation EAP-AKA number verification",
+   "Target recent Google Messages, locked bootloader, no root",
+   "Define success per-carrier rather than universal",
+   "Resolve pia-enforcement first as gate zero"
+  ],
+  "surviving_claims": [
+   {
+    "claim_id": "claim_fact_stub",
+    "statement": "microG declares Constellation/Asterism/RCS service IDs and manifest actions but implements no handler for their provisioning methods.",
+    "basis_evidence_ids": [
+     "ev_gmsservice",
+     "ev_manifest",
+     "ev_nohandler"
+    ]
+   },
+   {
+    "claim_id": "claim_inf_hang",
+    "statement": "The infinite 'Setting up...' is the visible effect of those unimplemented provisioning handlers.",
+    "basis_evidence_ids": [
+     "ev_benwaffle",
+     "ev_phhusson",
+     "ev_nohandler"
+    ]
+   }
+  ],
+  "killed_claims": [
+   {
+    "claim_id": "assume_attestation_wall",
+    "statement": "RCS on microG is impossible without defeating device attestation (SafetyNet/Play Integrity).",
+    "killed_by": "Field evidence that RCS registers without enforced Device/Strong Integrity, plus microG already holding the token ingredients.",
+    "kill_evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "claim_id": "assume_ims_missing",
+    "statement": "The blocker is microG's lack of a full IMS/VoLTE telephony stack.",
+    "killed_by": "Maintainer analysis that Jibe bypasses carrier IMS; IMS is a different OS layer.",
+    "kill_evidence_ids": [
+     "ev_phhusson"
+    ]
+   }
+  ],
+  "verdict": {
+   "status": "holds_narrowed",
+   "summary": "The framing holds in narrowed form. The blocker is a concrete, bounded microG gap -- unimplemented Asterism/Constellation provisioning handlers -- not a full IMS stack and not necessarily an attestation wall. It is narrowed by an explicit gating risk (pia enforcement) to be resolved first, and by defining success per-carrier.",
+   "seed_for_topics": "Candidate topics should target: (1) the Asterism CompositeToken handler over microG's Instance ID + DroidGuard; (2) a Constellation TS43/EAP-AKA number-verification token, reusing AOSP service_entitlement; (3) an empty-pia provisioning probe to settle attestation enforcement.",
+   "revision_triggers": [
+    "Empty-pia provisioning is rejected across carriers",
+    "A pre-existing Constellation/Asterism handler is found in microG",
+    "EAP-AKA is shown to require SIM secrets microG cannot access"
+   ],
+   "missing_evidence": [
+    "A live provisioning capture (accept vs 403)",
+    "Confirmation of the iid_token format microG must match"
+   ]
+  }
+ },
+ "add": {
+  "claims": [
+   {
+    "id": "assume_attestation_wall",
+    "statement": "RCS on microG is impossible without defeating device attestation (SafetyNet/Play Integrity).",
+    "claim_type": "speculation",
+    "confidence": 0.2,
+    "supporting_evidence": [],
+    "counter_evidence": [
+     "ev_carrier"
+    ],
+    "assumptions": [],
+    "falsifiers": [
+     "Empty-pia provisioning succeeds on a proprietary-network number"
+    ],
+    "status": "rejected"
+   },
+   {
+    "id": "assume_ims_missing",
+    "statement": "The RCS blocker is microG's lack of a full IMS/VoLTE telephony stack.",
+    "claim_type": "speculation",
+    "confidence": 0.15,
+    "supporting_evidence": [],
+    "counter_evidence": [
+     "ev_phhusson"
+    ],
+    "assumptions": [],
+    "falsifiers": [
+     "Jibe provisioning works without any carrier IMS"
+    ],
+    "status": "rejected"
+   }
+  ]
+ },
+ "recommended_phase": "FRAMING_ADJUDICATION"
+}

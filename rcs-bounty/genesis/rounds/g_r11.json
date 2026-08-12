@@ -1,0 +1,416 @@
+{
+ "summary": "Standards induction (evidence prosecutor, measurement physicist, simplification advocate, minority reporter) generalizes the actors' concerns into five classified standards: BINDING -- device-tested send/receive on microG, and locked-bootloader/no-root; DIFFERENTIATING -- recent Google Messages support; CONTESTABLE -- per-carrier success reporting (defies the 'must be universal' premise) and maintainability (defies 'any working patch suffices'). Google's and GSMA's concerns are recorded as uncovered because they constrain others rather than binding the deliverable.",
+ "add": {
+  "deliverable_standards": [
+   {
+    "id": "std_device_tested",
+    "statement": "A solution must complete RCS provisioning on a real device running microG and actually send and receive an RCS message.",
+    "metric": "device-tested send/receive success",
+    "operational_definition": "On a physical phone with microG (not GMS), Google Messages leaves 'Setting up' and exchanges an RCS message with another RCS user.",
+    "threshold": "at least one successful send AND receive on at least one carrier",
+    "standard_class": "binding",
+    "how_it_binds": "acceptance_test",
+    "falsifier": "The change only compiles or only exposes a stub service interface.",
+    "contested_premise": null,
+    "concern_ids": [
+     "c_fund_real",
+     "c_microg_quality"
+    ],
+    "holder_actor_ids": [
+     "actor_funder",
+     "actor_microg"
+    ],
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "id": "std_locked_noroot",
+    "statement": "The solution must work on a device with a locked bootloader and no root (no Magisk).",
+    "metric": "no-root, locked-bootloader compatibility",
+    "operational_definition": "Installed and functional on a locked-bootloader device without any root solution.",
+    "threshold": "zero root or Magisk dependencies",
+    "standard_class": "binding",
+    "how_it_binds": "kill_criterion",
+    "falsifier": "The fix requires unlocking the bootloader or root.",
+    "contested_premise": null,
+    "concern_ids": [
+     "c_user_locked"
+    ],
+    "holder_actor_ids": [
+     "actor_users"
+    ],
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "id": "std_recent_gm",
+    "statement": "The solution should support recent Google Messages versions, not only a pinned old release.",
+    "metric": "recent Google Messages version supported",
+    "operational_definition": "Works on a Google Messages release from within roughly the last year.",
+    "threshold": "current stable Google Messages",
+    "standard_class": "differentiating",
+    "how_it_binds": "differentiator",
+    "falsifier": "Only a specific past-year version works (half-bounty tier).",
+    "contested_premise": null,
+    "concern_ids": [
+     "c_fund_recent"
+    ],
+    "holder_actor_ids": [],
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "id": "std_percarrier",
+    "statement": "Success is measured and reported per carrier, not claimed as universal.",
+    "metric": "per-carrier pass rate",
+    "operational_definition": "Each tested carrier is reported as pass/fail rather than a single universal claim.",
+    "threshold": "at least one carrier passes, with the carrier named",
+    "standard_class": "contestable",
+    "how_it_binds": "regrounding_target",
+    "falsifier": "A universal-success claim is made without per-carrier data.",
+    "contested_premise": "That an RCS fix must yield universal cross-carrier success rather than a measured per-carrier result.",
+    "concern_ids": [
+     "c_user_carrier"
+    ],
+    "holder_actor_ids": [
+     "actor_users"
+    ],
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "id": "std_maintainable",
+    "statement": "The handler must be maintainable against Google's provisioning changes, not a fragile one-shot.",
+    "metric": "maintainability under provisioning churn",
+    "operational_definition": "Token assembly is structured so a changed field or endpoint is a localized edit.",
+    "threshold": "no hard-coded single-version-only secrets that break silently on change",
+    "standard_class": "contestable",
+    "how_it_binds": "economic_mechanism",
+    "falsifier": "A fragile patch that any Google-side change silently breaks.",
+    "contested_premise": "That any working patch suffices regardless of long-term maintenance burden.",
+    "concern_ids": [
+     "c_microg_maint"
+    ],
+    "holder_actor_ids": [
+     "actor_microg"
+    ],
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "id": "std_no_regression",
+    "statement": "The solution must not break existing microG functionality such as Google account login in Google Messages.",
+    "metric": "no regression in existing microG features",
+    "operational_definition": "After the change, account sign-in, FCM push, and existing GMS APIs continue to work in Google Messages.",
+    "threshold": "zero regressions in a smoke test of account + push",
+    "standard_class": "binding",
+    "how_it_binds": "acceptance_test",
+    "falsifier": "After the change, the Google account no longer loads in Messages (as happened when a prior PR bundled com.android.vending).",
+    "contested_premise": null,
+    "concern_ids": [
+     "c_microg_quality"
+    ],
+    "holder_actor_ids": [
+     "actor_microg"
+    ],
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   }
+  ]
+ },
+ "session": {
+  "id": "standards_induction_rcs",
+  "dig_id": "interest_dig_rcs",
+  "question": "What classified standards must a microG RCS deliverable meet, generalized from the actors' concerns?",
+  "decision_rule": {
+   "criteria": [
+    "Each binding standard has an operational definition and threshold",
+    "At least one contestable standard names the premise it defies"
+   ],
+   "no_resolution_conditions": [
+    "If no concern generalizes to a measurable standard"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_bounty",
+   "ev_carrier",
+   "ev_gmsservice",
+   "ev_nift4"
+  ],
+  "positions": [
+   {
+    "member": "Evidence Prosecutor",
+    "role": "evidence_prosecutor",
+    "thesis": "The binding standard is device-tested send/receive; everything else is secondary to proving real connectivity.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.72,
+    "mechanism": "The bounty and maintainers both reject non-device-tested stubs.",
+    "evidence_ids": [
+     "ev_bounty",
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Any solution failing device test is rejected regardless of elegance.",
+    "rejected_claims": [
+     "That a compiling stub can satisfy the deliverable"
+    ],
+    "weakest_assumption": "That a single device test generalizes.",
+    "kill_criterion": "A device-tested solution is still rejected.",
+    "decisive_experiment": "Run the device test.",
+    "concession": "One device is a small sample."
+   },
+   {
+    "member": "Measurement Physicist",
+    "role": "measurement_physicist",
+    "thesis": "Success must be quantified per carrier because carrier is an independent variable the device cannot control.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.68,
+    "mechanism": "Field data show carrier-dependent outcomes on identical software.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "A per-carrier pass rate is the only honest metric.",
+    "rejected_claims": [
+     "That a binary works/doesn't-work metric is meaningful"
+    ],
+    "weakest_assumption": "That carrier is the dominant hidden variable.",
+    "kill_criterion": "Outcomes are carrier-independent.",
+    "decisive_experiment": "Measure across carriers.",
+    "concession": "App version also varies."
+   },
+   {
+    "member": "Simplification Advocate",
+    "role": "simplification_advocate",
+    "thesis": "The deliverable is two GMS handlers plus a number-verification exchange; standards should not inflate it into a full stack.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.66,
+    "mechanism": "The surface is small; over-specification would deter contributors.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "A lean standard set attracts a working PR faster.",
+    "rejected_claims": [
+     "That the deliverable needs a full IMS stack"
+    ],
+    "weakest_assumption": "That the small surface holds after the credential path is known.",
+    "kill_criterion": "The surface proves large.",
+    "decisive_experiment": "Scope the handler PR.",
+    "concession": "EAP-AKA could enlarge it."
+   },
+   {
+    "member": "Minority Reporter",
+    "role": "minority_reporter",
+    "thesis": "Maintainability must be a standard, or the fix becomes an abandoned one-shot Google can break.",
+    "confidence_before": 0.45,
+    "confidence_after": 0.55,
+    "mechanism": "Google changes provisioning; an unmaintained handler decays.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "counter_evidence_ids": [
+     "ev_bounty"
+    ],
+    "prediction": "A fragile patch breaks within a release cycle.",
+    "rejected_claims": [
+     "That durability is out of scope"
+    ],
+    "weakest_assumption": "That Google will change provisioning soon.",
+    "kill_criterion": "Provisioning stays stable for years.",
+    "decisive_experiment": "Track provisioning stability.",
+    "concession": "Maintainability is hard to measure upfront."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Simplification Advocate",
+    "respondent": "Evidence Prosecutor",
+    "target_claim": "device-tested is the only binding standard",
+    "steelman": "Device test is essential.",
+    "challenge": "Device test alone, without per-carrier reporting, can mislead by cherry-picking one carrier.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "response": "Revised: device test must be paired with per-carrier reporting.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Evidence Prosecutor",
+     "before": 0.72,
+     "after": 0.7,
+     "reason": "Per-carrier reporting added."
+    },
+    "unresolved_crux": "Which carriers count as a pass"
+   },
+   {
+    "challenger": "Minority Reporter",
+    "respondent": "Simplification Advocate",
+    "target_claim": "keep it to two handlers",
+    "steelman": "Small surface is attractive.",
+    "challenge": "If EAP-AKA needs SIM credentials, the 'small' surface hides a maintenance cliff.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "response": "Defended: small now, with maintainability flagged as a separate standard.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Simplification Advocate",
+     "before": 0.66,
+     "after": 0.64,
+     "reason": "Maintainability separated out."
+    },
+    "unresolved_crux": "Whether EAP-AKA enlarges the surface"
+   },
+   {
+    "challenger": "Measurement Physicist",
+    "respondent": "Minority Reporter",
+    "target_claim": "maintainability must be a standard",
+    "steelman": "Durability matters.",
+    "challenge": "Maintainability is hard to threshold; risks becoming an unmeasurable gate.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "response": "Revised: expressed as a structural, checkable property rather than a vague metric.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Minority Reporter",
+     "before": 0.55,
+     "after": 0.55,
+     "reason": "Made structural."
+    },
+    "unresolved_crux": "How to measure maintainability"
+   },
+   {
+    "challenger": "Evidence Prosecutor",
+    "respondent": "Measurement Physicist",
+    "target_claim": "per-carrier is the honest metric",
+    "steelman": "Carrier varies.",
+    "challenge": "Without a device test first, per-carrier numbers measure nothing.",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "response": "Defended: per-carrier presupposes device testing; they compose.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Measurement Physicist",
+     "before": 0.68,
+     "after": 0.68,
+     "reason": "Composed with device test."
+    },
+    "unresolved_crux": "Ordering of the two"
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "The bounty demands device-tested connectivity",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "support_assessment": "Strong.",
+    "independence_assessment": "Primary source.",
+    "limitations": [
+     "Informal terms"
+    ]
+   },
+   {
+    "claim": "Outcomes are carrier-dependent",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "support_assessment": "Moderate.",
+    "independence_assessment": "Field report.",
+    "limitations": [
+     "Two data points"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "Evidence Prosecutor",
+    "before": 0.6,
+    "after": 0.7,
+    "reason": "Device test + per-carrier reporting.",
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "member": "Measurement Physicist",
+    "before": 0.55,
+    "after": 0.68,
+    "reason": "Per-carrier metric adopted.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "Simplification Advocate",
+    "before": 0.6,
+    "after": 0.64,
+    "reason": "Lean surface with maintainability separated.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Minority Reporter",
+    "before": 0.45,
+    "after": 0.55,
+    "reason": "Maintainability made structural.",
+    "evidence_ids": [
+     "ev_nift4"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Minority Reporter",
+   "thesis": "Without a maintainability standard, the fix is a one-shot Google can silently break, stranding adopters.",
+   "evidence_ids": [
+    "ev_nift4",
+    "ev_bounty"
+   ],
+   "reversal_condition": "Google's provisioning stays stable across releases."
+  },
+  "productive": true,
+  "status": "completed",
+  "saturation_assessment": "The actors' concerns generalize into two binding standards (device-tested, locked/no-root), one differentiator (recent GM), and two contestable standards (per-carrier, maintainable); Google/GSMA concerns are constraints on others, not deliverable standards.",
+  "limitations": [
+   "Maintainability is only structurally checkable",
+   "Payout terms informal"
+  ],
+  "standard_ids": [
+   "std_device_tested",
+   "std_locked_noroot",
+   "std_recent_gm",
+   "std_percarrier",
+   "std_maintainable",
+   "std_no_regression"
+  ],
+  "uncovered_concerns": [
+   {
+    "concern_id": "c_google_abuse",
+    "reason": "Google's abuse-control concern constrains Google's behavior, not the microG deliverable."
+   },
+   {
+    "concern_id": "c_google_control",
+    "reason": "Google's wish to keep RCS a differentiator is an obstacle, not a standard the fix must satisfy."
+   },
+   {
+    "concern_id": "c_gsma_interop",
+    "reason": "GSMA's fragmentation concern is about Google's extensions, outside the deliverable's control."
+   },
+   {
+    "concern_id": "c_gsma_reach",
+    "reason": "GSMA's reach concern is a standards-policy aim, not a per-deliverable acceptance test."
+   }
+  ]
+ },
+ "recommended_phase": "INTEREST_DIG"
+}

@@ -1,0 +1,669 @@
+{
+ "summary": "Regrounding tribunal (10 adversarial roles) reassesses the historical constraints. Verdict PARTIAL: the attestation belief is WEAKENED (pending an empty-pia test), the 'microG needs IMS' belief is a MISUNDERSTOOD category error, the 'de-Googled devices can't make GMS tokens' constraint is WEAKENED (microG's Instance ID/DroidGuard are now assets), while 'Google Messages is the only door' STILL BINDS. Design leverage: drop IMS, build the token-assembly handlers, and gate on the empty-pia experiment.",
+ "update": {
+  "assumptions": [
+   {
+    "id": "assume_attest",
+    "current_status": "weakened"
+   },
+   {
+    "id": "assume_ims",
+    "current_status": "misunderstood"
+   }
+  ],
+  "constraints": [
+   {
+    "id": "con_gms_only",
+    "current_status": "still_binding"
+   },
+   {
+    "id": "con_notokens",
+    "current_status": "weakened"
+   }
+  ]
+ },
+ "session": {
+  "id": "regrounding_rcs",
+  "question": "Do the historical constraints on de-Googled RCS still bind today?",
+  "decision_rule": {
+   "criteria": [
+    "Assess every constraint/assumption against present evidence",
+    "Resolve a status only with direct evidence"
+   ],
+   "no_resolution_conditions": [
+    "If a target has no direct present-day evidence, leave it unknown"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_gmsservice",
+   "ev_benwaffle",
+   "ev_carrier",
+   "ev_phhusson",
+   "ev_nift4",
+   "ev_rcc14"
+  ],
+  "positions": [
+   {
+    "member": "Analogy Prosecutor",
+    "role": "analogy_prosecutor",
+    "thesis": "The attestation constraint transfers poorly from the SafetyNet era; its correspondence to today's RCS gate is broken.",
+    "confidence_before": 0.5,
+    "confidence_after": 0.58,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Constraint Defender",
+    "role": "constraint_defender",
+    "thesis": "At least one constraint still binds hard: Google's control of the backend is undiminished.",
+    "confidence_before": 0.51,
+    "confidence_after": 0.59,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Evidence Prosecutor",
+    "role": "evidence_prosecutor",
+    "thesis": "The evidence supports downgrading the attestation and no-tokens beliefs but not the backend-control constraint.",
+    "confidence_before": 0.52,
+    "confidence_after": 0.6,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Expiry Prosecutor",
+    "role": "expiry_prosecutor",
+    "thesis": "The IMS and no-tokens assumptions have expired or were category errors and should be retired.",
+    "confidence_before": 0.53,
+    "confidence_after": 0.61,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "First-Principles Analogist",
+    "role": "first_principles_analogist",
+    "thesis": "From first principles, only number-proof and instance-proof bind; attestation is contingent, not fundamental.",
+    "confidence_before": 0.54,
+    "confidence_after": 0.62,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Measurement Physicist",
+    "role": "measurement_physicist",
+    "thesis": "Only per-carrier measurement can decide whether attestation still binds; the belief is currently under-measured.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.63,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_rcc14"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Resource Theorist",
+    "role": "resource_theorist",
+    "thesis": "The scarce resource (a valid pia) is what makes the attestation constraint contingent rather than binding.",
+    "confidence_before": 0.56,
+    "confidence_after": 0.64,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Reversal Theorist",
+    "role": "reversal_theorist",
+    "thesis": "The no-tokens constraint is not just weakened but partly reversed: microG's parts are now assets, not gaps.",
+    "confidence_before": 0.57,
+    "confidence_after": 0.65,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Systems Realist",
+    "role": "systems_realist",
+    "thesis": "System-wide, the binding constraint has moved from attestation to unimplemented glue plus carrier variance.",
+    "confidence_before": 0.58,
+    "confidence_after": 0.66,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   },
+   {
+    "member": "Transfer Skeptic",
+    "role": "transfer_skeptic",
+    "thesis": "Transferring GrapheneOS's sandbox success to microG is only partial; the constraints differ in the permission model.",
+    "confidence_before": 0.59,
+    "confidence_after": 0.67,
+    "mechanism": "Reassessing each historical constraint against present-day evidence about Jibe provisioning and microG's capabilities.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "The binding constraint today is the unimplemented GMS glue plus carrier variance, not attestation.",
+    "rejected_claims": [
+     "That the SafetyNet-era attestation wall still fully binds"
+    ],
+    "weakest_assumption": "That the observed no-integrity successes were on the proprietary network.",
+    "kill_criterion": "Empty-pia provisioning fails across carriers, restoring the attestation constraint.",
+    "decisive_experiment": "Empty-pia probe plus a per-carrier map.",
+    "concession": "If attestation is enforced, the old constraint stands on the proprietary network."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Constraint Defender",
+    "respondent": "Analogy Prosecutor",
+    "target_claim": "attestation no longer binds",
+    "steelman": "The constraint had a real historical basis.",
+    "challenge": "Google still carries a pia token, so the constraint may persist.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "response": "Revised to 'weakened, pending the empty-pia test'.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Analogy Prosecutor",
+     "before": 0.5,
+     "after": 0.55,
+     "reason": "Enforcement unresolved."
+    },
+    "unresolved_crux": "Whether pia is enforced"
+   },
+   {
+    "challenger": "Evidence Prosecutor",
+    "respondent": "Expiry Prosecutor",
+    "target_claim": "IMS assumption is expired",
+    "steelman": "The constraint had a real historical basis.",
+    "challenge": "Some provisioning stubs might still touch IMS.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "response": "Defended: at most a minor stub; IMS stack is not required.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Expiry Prosecutor",
+     "before": 0.53,
+     "after": 0.56,
+     "reason": "IMS retired with a caveat."
+    },
+    "unresolved_crux": "Whether a provisioning stub needs IMS"
+   },
+   {
+    "challenger": "Measurement Physicist",
+    "respondent": "Resource Theorist",
+    "target_claim": "pia makes attestation contingent",
+    "steelman": "The constraint had a real historical basis.",
+    "challenge": "Only measurement decides bindingness.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "response": "Revised: contingency confirmed pending per-carrier measurement.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Resource Theorist",
+     "before": 0.56,
+     "after": 0.58,
+     "reason": "Measurement-gated."
+    },
+    "unresolved_crux": "Per-carrier enforcement"
+   },
+   {
+    "challenger": "Reversal Theorist",
+    "respondent": "Systems Realist",
+    "target_claim": "binding constraint moved to glue+carrier",
+    "steelman": "The constraint had a real historical basis.",
+    "challenge": "microG parts are now assets.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "response": "Defended: the gap is glue, and carrier is an external variance.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Systems Realist",
+     "before": 0.58,
+     "after": 0.6,
+     "reason": "Binding constraint relocated."
+    },
+    "unresolved_crux": "Carrier variance magnitude"
+   },
+   {
+    "challenger": "Transfer Skeptic",
+    "respondent": "First-Principles Analogist",
+    "target_claim": "only number/instance proof bind",
+    "steelman": "The constraint had a real historical basis.",
+    "challenge": "GrapheneOS transfer is partial.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "response": "Revised: first-principles bind holds; transfer caveated.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "First-Principles Analogist",
+     "before": 0.54,
+     "after": 0.57,
+     "reason": "Transfer partial."
+    },
+    "unresolved_crux": "Permission-model differences"
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "RCS registers without enforced integrity on some setups",
+    "evidence_ids": [
+     "ev_carrier",
+     "ev_benwaffle"
+    ],
+    "support_assessment": "Moderate.",
+    "independence_assessment": "Field reports + RE.",
+    "limitations": [
+     "Carrier-RCS confound"
+    ]
+   },
+   {
+    "claim": "Jibe bypasses carrier IMS",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "support_assessment": "Strong.",
+    "independence_assessment": "Expert testimony.",
+    "limitations": [
+     "Provisioning-time IMS stub possible"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "Analogy Prosecutor",
+    "before": 0.5,
+    "after": 0.58,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Constraint Defender",
+    "before": 0.51,
+    "after": 0.59,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Evidence Prosecutor",
+    "before": 0.52,
+    "after": 0.6,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "Expiry Prosecutor",
+    "before": 0.53,
+    "after": 0.61,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ]
+   },
+   {
+    "member": "First-Principles Analogist",
+    "before": 0.54,
+    "after": 0.62,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_nift4"
+    ]
+   },
+   {
+    "member": "Measurement Physicist",
+    "before": 0.55,
+    "after": 0.63,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_rcc14"
+    ]
+   },
+   {
+    "member": "Resource Theorist",
+    "before": 0.56,
+    "after": 0.64,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Reversal Theorist",
+    "before": 0.57,
+    "after": 0.65,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Systems Realist",
+    "before": 0.58,
+    "after": 0.66,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "Transfer Skeptic",
+    "before": 0.59,
+    "after": 0.67,
+    "reason": "Constraint reassessed against present evidence.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Constraint Defender",
+   "thesis": "The attestation constraint may still bind on the proprietary network; declaring it merely weakened risks building on sand.",
+   "evidence_ids": [
+    "ev_benwaffle"
+   ],
+   "reversal_condition": "Empty-pia provisioning succeeds on a proprietary-network number."
+  },
+  "productive": true,
+  "status": "completed",
+  "saturation_assessment": "All four historical constraints are reassessed with direct present-day evidence; the attestation and no-tokens beliefs weaken, IMS is a category error, and backend control still binds.",
+  "limitations": [
+   "Carrier-RCS confound in the attestation evidence",
+   "No live ACS capture"
+  ],
+  "assessments": [
+   {
+    "target_id": "assume_attest",
+    "present_proposition": "Attestation is presented but appears not strictly enforced on some carriers/versions.",
+    "scope": {
+     "time_boundary": "2016-2026",
+     "system_boundary": "Google Messages RCS provisioning under microG",
+     "applicability": "de-Googled locked-bootloader devices"
+    },
+    "historical_baseline": "Historically RCS gated on SafetyNet, which microG could not pass.",
+    "changed_conditions": [
+     "Google reportedly relaxed attestation for RCS; field reports of registration without enforced integrity."
+    ],
+    "supporting_evidence": [
+     "ev_carrier",
+     "ev_benwaffle"
+    ],
+    "counter_evidence": [
+     "ev_benwaffle"
+    ],
+    "direct_evidence": [
+     "ev_carrier"
+    ],
+    "status_probabilities": {
+     "expired": 0.1,
+     "misunderstood": 0.1,
+     "reversed": 0.1,
+     "still_binding": 0.1,
+     "unknown": 0.1,
+     "weakened": 0.5
+    },
+    "selected_status": "weakened",
+    "external_validity_limits": [
+     "Holds only for the carriers/app versions observed"
+    ],
+    "strongest_rival_interpretation": "The successes may be true-carrier-RCS numbers that never hit the proprietary attestation gate.",
+    "falsifiers": [
+     "The ACS rejects provisioning whenever pia is empty"
+    ],
+    "expiry_trigger": "Empty-pia provisioning is rejected across all carriers.",
+    "revival_trigger": "Google re-tightens attestation enforcement.",
+    "design_leverage": "Try an empty/DroidGuard pia before investing in a full attestation path.",
+    "basis_ids": [
+     "fpm_provision"
+    ]
+   },
+   {
+    "target_id": "assume_ims",
+    "present_proposition": "IMS is irrelevant to Jibe-based RCS; the belief was a category error.",
+    "scope": {
+     "time_boundary": "2016-2026",
+     "system_boundary": "Google Messages RCS provisioning under microG",
+     "applicability": "de-Googled locked-bootloader devices"
+    },
+    "historical_baseline": "Assumed RCS rode the carrier IMS stack like VoLTE.",
+    "changed_conditions": [
+     "Maintainer analysis that Jibe talks directly to the device over data and bypasses carrier IMS."
+    ],
+    "supporting_evidence": [
+     "ev_phhusson"
+    ],
+    "counter_evidence": [],
+    "direct_evidence": [
+     "ev_phhusson"
+    ],
+    "status_probabilities": {
+     "expired": 0.1,
+     "misunderstood": 0.5,
+     "reversed": 0.1,
+     "still_binding": 0.1,
+     "unknown": 0.1,
+     "weakened": 0.1
+    },
+    "selected_status": "misunderstood",
+    "external_validity_limits": [
+     "Applies to Jibe-hosted RCS, not carrier-native RCS"
+    ],
+    "strongest_rival_interpretation": "IMS might still matter during provisioning to detect a carrier RCS server (minor stub only).",
+    "falsifiers": [
+     "RCS provisioning is shown to require a carrier IMS registration"
+    ],
+    "expiry_trigger": "A working RCS path is shown to require carrier IMS registration.",
+    "revival_trigger": "A future Google Messages ties RCS to carrier IMS entitlement.",
+    "design_leverage": "Remove IMS from scope; at most a tiny provisioning stub.",
+    "basis_ids": [
+     "fpm_provision"
+    ]
+   },
+   {
+    "target_id": "con_gms_only",
+    "present_proposition": "Google Messages remains the only door to the proprietary RCS network.",
+    "scope": {
+     "time_boundary": "2016-2026",
+     "system_boundary": "Google Messages RCS provisioning under microG",
+     "applicability": "de-Googled locked-bootloader devices"
+    },
+    "historical_baseline": "Google acquired Jibe and centralized RCS.",
+    "changed_conditions": [
+     "Google's stated refusal to open the backend; no alternative client reaches it."
+    ],
+    "supporting_evidence": [
+     "ev_nift4"
+    ],
+    "counter_evidence": [
+     "ev_carrier"
+    ],
+    "direct_evidence": [
+     "ev_nift4"
+    ],
+    "status_probabilities": {
+     "expired": 0.1,
+     "misunderstood": 0.1,
+     "reversed": 0.1,
+     "still_binding": 0.5,
+     "unknown": 0.1,
+     "weakened": 0.1
+    },
+    "selected_status": "still_binding",
+    "external_validity_limits": [
+     "True-carrier-RCS numbers are a partial exception"
+    ],
+    "strongest_rival_interpretation": "For carrier-hosted RCS, a standards client could in principle connect, partially loosening this.",
+    "falsifiers": [
+     "A non-Google client is shown to register on the proprietary network"
+    ],
+    "expiry_trigger": "Google opens a third-party provisioning API.",
+    "revival_trigger": "Regulatory pressure forces Google to open the backend.",
+    "design_leverage": "Target Google Messages compatibility, not an independent client.",
+    "basis_ids": [
+     "fpm_provision"
+    ]
+   },
+   {
+    "target_id": "con_notokens",
+    "present_proposition": "microG can in principle assemble the needed tokens from its existing parts.",
+    "scope": {
+     "time_boundary": "2016-2026",
+     "system_boundary": "Google Messages RCS provisioning under microG",
+     "applicability": "de-Googled locked-bootloader devices"
+    },
+    "historical_baseline": "A de-Googled device was assumed unable to present any GMS token.",
+    "changed_conditions": [
+     "microG already ships Instance ID and DroidGuard and declares the Constellation/Asterism services."
+    ],
+    "supporting_evidence": [
+     "ev_gmsservice",
+     "ev_benwaffle"
+    ],
+    "counter_evidence": [
+     "ev_benwaffle"
+    ],
+    "direct_evidence": [
+     "ev_gmsservice"
+    ],
+    "status_probabilities": {
+     "expired": 0.1,
+     "misunderstood": 0.1,
+     "reversed": 0.1,
+     "still_binding": 0.1,
+     "unknown": 0.1,
+     "weakened": 0.5
+    },
+    "selected_status": "weakened",
+    "external_validity_limits": [
+     "Usability of the held ingredients is unproven"
+    ],
+    "strongest_rival_interpretation": "The held ingredients may be structurally unusable or origin-rejected by the ACS.",
+    "falsifiers": [
+     "The ACS rejects a microG-assembled CompositeToken outright"
+    ],
+    "expiry_trigger": "microG's Instance ID and DroidGuard are shown to assemble an accepted CompositeToken.",
+    "revival_trigger": "Google changes the token format beyond what microG can assemble.",
+    "design_leverage": "Build the Asterism/Constellation handlers over the existing parts.",
+    "basis_ids": [
+     "fpm_provision"
+    ]
+   }
+  ],
+  "verdict": {
+   "status": "partial",
+   "summary": "Three of four constraints move: attestation weakened (pending the empty-pia test), the IMS belief was a category error, and the no-tokens constraint weakened as microG's parts become assets. Only Google's backend control still binds.",
+   "unresolved_targets": [
+    "assume_attest"
+   ],
+   "next_actions": [
+    "Run the empty-pia probe",
+    "Map per-carrier ACS behavior",
+    "Prototype the Asterism/Constellation handlers over microG's existing parts"
+   ]
+  }
+ },
+ "recommended_phase": "REGROUNDING"
+}

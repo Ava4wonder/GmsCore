@@ -1,0 +1,525 @@
+{
+ "summary": "Frontier scan (capital analyst, talent cartographer, standards reader, prior-art prosecutor, minority reporter). Committed side leads: a $14,999 prepaid bounty (capital) and already-arrived RE talent (phhusson/benwaffle) who have mapped RCS provisioning to Asterism/Constellation + the CompositeToken. Lagging side: GSMA RCC.14/TS43 fully specify provisioning and AOSP implements TS43, yet no microG binding has shipped and no academic literature exists. The commitment-vs-shipped gap is the opportunity; the minority report keeps pia enforcement as the structural risk.",
+ "add": {
+  "evidence": [
+   {
+    "id": "ev_bounty",
+    "description": "microG/GmsCore #2994 carries a $14,999 bounty (started at $5000, with $5000 confirmed paid in advance by BountyHub's founder) explicitly for making Google Messages RCS work under microG.",
+    "evidence_type": "testimony",
+    "supports": [],
+    "contradicts": [],
+    "quality": "high",
+    "independence": "independent",
+    "locator": "github.com/microg/GmsCore/issues/2994 (title + bountyhub-bot and omarsoufiane comments, 2025-08)",
+    "source_kind": "primary_contemporaneous",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "The bounty amount and prepayment are stated on the issue itself.",
+    "limitations": [
+     "Bounty platform claims not independently audited"
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_apple_rcs",
+    "description": "Apple added RCS support to the iPhone Messages app, and RCS has strong North American adoption, raising RCS's importance as a cross-platform standard (as stated in the bounty framing).",
+    "evidence_type": "document",
+    "supports": [],
+    "contradicts": [],
+    "quality": "medium",
+    "independence": "independent",
+    "locator": "github.com/microg/GmsCore/issues/2994 body; widely reported iOS RCS support",
+    "source_kind": "secondary",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Consistent with public knowledge of iOS RCS support and the issue's own framing.",
+    "limitations": [
+     "Cited via the issue framing, not a primary Apple source"
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_noacad",
+    "description": "No academic literature indexes de-Googled/microG RCS provisioning; the archaeology search waived OpenAlex, arXiv and Semantic Scholar as inapplicable to this closed-protocol engineering question.",
+    "evidence_type": "observation",
+    "supports": [],
+    "contradicts": [],
+    "quality": "medium",
+    "independence": "independent",
+    "locator": "archaeology search arch_rcs_gap source_waivers",
+    "source_kind": "secondary",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Direct consequence of the recorded waivers; the authoritative material is source/spec, not papers.",
+    "limitations": [
+     "Absence of indexing is not proof of total absence"
+    ],
+    "status": "recorded"
+   }
+  ]
+ },
+ "session": {
+  "id": "frontier_scan_rcs",
+  "scoping_directive_id": "directive_544911a63bc3",
+  "question": "Where has demand, capital, and talent already committed on microG RCS, and where does a shipped solution still lag that commitment?",
+  "decision_rule": {
+   "criteria": [
+    "A gap counts only if it cites both a committed (capital/personnel) finding and a lagging/event finding",
+    "A leading indicator must be present, not just consensus"
+   ],
+   "no_resolution_conditions": [
+    "If no committed-side signal can be evidenced"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_bounty",
+   "ev_apple_rcs",
+   "ev_noacad",
+   "ev_phhusson",
+   "ev_benwaffle",
+   "ev_rcc14",
+   "ev_ts43",
+   "ev_gmsservice"
+  ],
+  "positions": [
+   {
+    "member": "Capital Analyst",
+    "role": "capital_analyst",
+    "thesis": "A $14,999 pre-funded bounty with money paid in advance is durable, committed demand that leads any published solution.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.75,
+    "mechanism": "Prepaid bounty capital signals a funder willing to pay for a microG RCS fix before one exists, pulling effort toward the gap.",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "counter_evidence_ids": [
+     "ev_noacad"
+    ],
+    "prediction": "Sustained contributor effort will continue to concentrate on #2994 until a working fix or a hard attestation wall is proven.",
+    "rejected_claims": [
+     "That interest in de-Googled RCS is marginal"
+    ],
+    "weakest_assumption": "That the bounty will actually pay out on a partial/per-carrier solution.",
+    "kill_criterion": "The bounty is withdrawn or repeatedly denied to credible PRs.",
+    "decisive_experiment": "Track whether a credible provisioning implementation attracts payout discussion.",
+    "concession": "Capital signals demand, not feasibility."
+   },
+   {
+    "member": "Talent Cartographer",
+    "role": "talent_cartographer",
+    "thesis": "The specific reverse-engineering talent needed is already on the thread mapping the exact APIs, so the human capital to solve it has arrived ahead of any writeup.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.72,
+    "mechanism": "phhusson (Treble) and benwaffle have already localized the provisioning to Asterism/Constellation and the CompositeToken, which is most of the discovery work.",
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "A working handler will come from someone integrating these already-published findings, not from fresh reverse engineering.",
+    "rejected_claims": [
+     "That the provisioning surface is still unmapped"
+    ],
+    "weakest_assumption": "That these contributors will convert analysis into a merged implementation.",
+    "kill_criterion": "The key contributors disengage and no one picks up their findings.",
+    "decisive_experiment": "See whether the mapped APIs get implemented by any contributor.",
+    "concession": "Mapping is not implementing."
+   },
+   {
+    "member": "Standards Reader",
+    "role": "standards_reader",
+    "thesis": "The provisioning flow is fully specified by GSMA RCC.14/TS43 and mirrored in AOSP service_entitlement; the standard is settled, only the microG binding is missing.",
+    "confidence_before": 0.5,
+    "confidence_after": 0.68,
+    "mechanism": "RCC.14 defines client authenticity and EAP-AKA number validation; AOSP already implements the TS43 exchange, so the spec-side work is done.",
+    "evidence_ids": [
+     "ev_rcc14",
+     "ev_ts43"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "An implementation that follows RCC.14/TS43 will interoperate with the ACS on standards-compliant carriers.",
+    "rejected_claims": [
+     "That RCS provisioning is an undocumented proprietary black box end-to-end"
+    ],
+    "weakest_assumption": "That Google follows the standard rather than a private variant for the GMS-only steps.",
+    "kill_criterion": "The ACS demands a Google-proprietary step absent from RCC.14/TS43.",
+    "decisive_experiment": "Compare a captured provisioning exchange against the RCC.14 field names.",
+    "concession": "The Asterism token is a Google extension beyond the base standard."
+   },
+   {
+    "member": "Prior-Art Prosecutor",
+    "role": "prior_art_prosecutor",
+    "thesis": "No shipped solution exists and prior attempts are non-functional AI stubs, so the field is genuinely open rather than already solved.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.7,
+    "mechanism": "The PRs on #2994 (aybanda, vishwamartur) are interface stubs dismissed by maintainers; microG itself only declares the services.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "A search for an existing working microG RCS implementation returns none.",
+    "rejected_claims": [
+     "That someone has already merged a working RCS provisioning handler"
+    ],
+    "weakest_assumption": "That no private/unpublished working fork exists.",
+    "kill_criterion": "A working, merged implementation is found.",
+    "decisive_experiment": "Search microG forks and the thread for any device-tested success beyond carrier-RCS.",
+    "concession": "Carrier-RCS numbers already work, which is a partial prior result."
+   },
+   {
+    "member": "Minority Reporter",
+    "role": "minority_reporter",
+    "thesis": "The committed capital may be chasing an unwinnable target on some carriers because pia enforcement and carrier ACS behavior are outside microG's control.",
+    "confidence_before": 0.4,
+    "confidence_after": 0.45,
+    "mechanism": "If the proprietary ACS enforces attestation, no amount of committed talent or capital produces a forgeable token.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [
+     "ev_bounty"
+    ],
+    "prediction": "Even a correct implementation will fail on at least one major carrier (e.g. T-Mobile).",
+    "rejected_claims": [
+     "That a single fix yields universal RCS across all carriers"
+    ],
+    "weakest_assumption": "That attestation enforcement, where present, is truly unforgeable by DroidGuard.",
+    "kill_criterion": "Empty-pia provisioning succeeds broadly across carriers.",
+    "decisive_experiment": "The empty-pia probe across carriers.",
+    "concession": "Per-carrier success may still satisfy the bounty."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Minority Reporter",
+    "respondent": "Capital Analyst",
+    "target_claim": "committed capital leads a solution",
+    "steelman": "Prepaid money is a real, unusual commitment.",
+    "challenge": "Capital cannot buy a forged attestation; if the ACS enforces pia, the bounty funds an impossible target on some carriers.",
+    "evidence_ids": [
+     "ev_benwaffle",
+     "ev_bounty"
+    ],
+    "response": "Bounded: the bounty explicitly accepts per-carrier and recent-version solutions, so partial success is fundable.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Capital Analyst",
+     "before": 0.75,
+     "after": 0.72,
+     "reason": "Acknowledged per-carrier ceiling but bounty terms accommodate it."
+    },
+    "unresolved_crux": "Whether the funder pays for per-carrier-only success."
+   },
+   {
+    "challenger": "Prior-Art Prosecutor",
+    "respondent": "Standards Reader",
+    "target_claim": "the standard is settled, only the binding is missing",
+    "steelman": "RCC.14/TS43 and AOSP service_entitlement are real and complete.",
+    "challenge": "The Asterism CompositeToken is a Google extension not in the base standard, so 'only the binding is missing' understates the proprietary surface.",
+    "evidence_ids": [
+     "ev_benwaffle",
+     "ev_rcc14"
+    ],
+    "response": "Revised: the number-verification half is standard; the app-authenticity token is a Google extension microG must additionally synthesize.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Standards Reader",
+     "before": 0.68,
+     "after": 0.64,
+     "reason": "Conceded the Asterism extension beyond RCC.14."
+    },
+    "unresolved_crux": "How much of the Asterism token the ACS actually validates."
+   },
+   {
+    "challenger": "Talent Cartographer",
+    "respondent": "Prior-Art Prosecutor",
+    "target_claim": "the field is genuinely open",
+    "steelman": "All visible PRs are stubs.",
+    "challenge": "If the APIs are already mapped, is the remaining work novel enough to be 'open', or is it routine integration?",
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_gmsservice"
+    ],
+    "response": "Defended: open in the sense that no working artifact exists; the remaining integration is non-trivial (token assembly + EAP-AKA credential path).",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Prior-Art Prosecutor",
+     "before": 0.7,
+     "after": 0.7,
+     "reason": "Distinction between mapped and merged holds."
+    },
+    "unresolved_crux": "Whether integration or the credential path is the real remaining difficulty."
+   },
+   {
+    "challenger": "Standards Reader",
+    "respondent": "Minority Reporter",
+    "target_claim": "pia makes it unwinnable on some carriers",
+    "steelman": "Attestation, if enforced, is unforgeable.",
+    "challenge": "Field reports show registration without enforced integrity, so the unwinnable claim is not yet established.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "response": "Unresolved: agreed the enforcement question is open and must be tested before either claim stands.",
+    "outcome": "unresolved",
+    "confidence_change": {
+     "member": "Minority Reporter",
+     "before": 0.45,
+     "after": 0.45,
+     "reason": "Enforcement remains untested; caution retained."
+    },
+    "unresolved_crux": "Whether the proprietary ACS enforces pia."
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "A large pre-funded bounty exists",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "support_assessment": "Strong: stated on the issue.",
+    "independence_assessment": "Single primary source.",
+    "limitations": [
+     "Payout terms not verified"
+    ]
+   },
+   {
+    "claim": "The provisioning APIs are already mapped by capable contributors",
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_benwaffle"
+    ],
+    "support_assessment": "Strong for mapping, silent on implementation.",
+    "independence_assessment": "Two contributors, partly cross-referencing.",
+    "limitations": [
+     "Neither has shipped an implementation"
+    ]
+   },
+   {
+    "claim": "The standard side is fully specified",
+    "evidence_ids": [
+     "ev_rcc14",
+     "ev_ts43"
+    ],
+    "support_assessment": "Moderate-strong.",
+    "independence_assessment": "GSMA spec + AOSP code, independent.",
+    "limitations": [
+     "Google extensions beyond the base spec"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "Capital Analyst",
+    "before": 0.6,
+    "after": 0.72,
+    "reason": "Bounty terms accommodate per-carrier success, strengthening the demand read.",
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "member": "Talent Cartographer",
+    "before": 0.55,
+    "after": 0.72,
+    "reason": "Mapping is done; integration remains.",
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Standards Reader",
+    "before": 0.5,
+    "after": 0.64,
+    "reason": "Standard side solid but Asterism extension noted.",
+    "evidence_ids": [
+     "ev_rcc14",
+     "ev_ts43"
+    ]
+   },
+   {
+    "member": "Prior-Art Prosecutor",
+    "before": 0.6,
+    "after": 0.7,
+    "reason": "No shipped solution found.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Minority Reporter",
+    "before": 0.4,
+    "after": 0.45,
+    "reason": "Enforcement risk remains live but untested.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Minority Reporter",
+   "thesis": "The gap may be structurally partly unclosable: on carriers whose ACS enforces attestation, committed capital and talent cannot manufacture a valid pia_token.",
+   "evidence_ids": [
+    "ev_benwaffle",
+    "ev_bounty"
+   ],
+   "reversal_condition": "Empty-pia provisioning succeeds on a proprietary-network carrier."
+  },
+  "productive": true,
+  "status": "completed",
+  "saturation_assessment": "The committed side (bounty, talent) and the lagging side (unshipped standard binding, no papers) are both well evidenced; further scanning repeats the same signals.",
+  "limitations": [
+   "Bounty payout terms unverified",
+   "Apple RCS cited via the issue framing",
+   "Attestation enforcement untested"
+  ],
+  "sources_searched": [
+   {
+    "tier": "capital_commitment",
+    "database": "BountyHub / GitHub issue",
+    "query": "microG RCS bounty amount and funding status",
+    "searched_at": "2026-08-12",
+    "result_count": 1,
+    "selected_evidence_ids": [
+     "ev_bounty"
+    ],
+    "exclusion_notes": [
+     "off-topic bounty banter"
+    ]
+   },
+   {
+    "tier": "personnel_flow",
+    "database": "GitHub issue #2994 contributors",
+    "query": "who is doing the RCS provisioning reverse engineering",
+    "searched_at": "2026-08-12",
+    "result_count": 2,
+    "selected_evidence_ids": [
+     "ev_phhusson",
+     "ev_benwaffle"
+    ],
+    "exclusion_notes": [
+     "AI-PR authors with no device tests"
+    ]
+   },
+   {
+    "tier": "event_signal",
+    "database": "issue framing + public RCS news",
+    "query": "Apple RCS adoption; Google Messages attestation relaxation",
+    "searched_at": "2026-08-12",
+    "result_count": 1,
+    "selected_evidence_ids": [
+     "ev_apple_rcs"
+    ],
+    "exclusion_notes": [
+     "generic RCS outage threads"
+    ]
+   },
+   {
+    "tier": "standards_and_prepublication",
+    "database": "GSMA RCC.14 / AOSP",
+    "query": "RCC.14 TS43 client provisioning; service_entitlement",
+    "searched_at": "2026-08-12",
+    "result_count": 2,
+    "selected_evidence_ids": [
+     "ev_rcc14",
+     "ev_ts43"
+    ],
+    "exclusion_notes": [
+     "full spec PDF not retrieved"
+    ]
+   }
+  ],
+  "tier_waivers": [],
+  "recursion_trails": [
+   {
+    "seed": "ev_bounty",
+    "mode": "capital_trail",
+    "target": "BountyHub funder (unpluggederan) and prepaid escrow",
+    "outcome": "Confirmed durable, prepaid demand rather than a speculative bounty.",
+    "depth": 1
+   },
+   {
+    "seed": "ev_phhusson",
+    "mode": "personnel_trail",
+    "target": "phhusson's prior Android systems work (Treble) and benwaffle's Samsung RE",
+    "outcome": "Established that credible RE talent is applying transferable expertise to this exact gap.",
+    "depth": 2
+   }
+  ],
+  "findings": [
+   {
+    "id": "f_bounty",
+    "statement": "A $14,999 pre-funded bounty (with $5000 paid in advance) is committed to a microG RCS fix before any solution exists.",
+    "tier": "capital_commitment",
+    "lead_lag": "leading",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "dated_at": "2025-08",
+    "crowdedness": "low",
+    "unexamined_premise": "That the funder will pay for a per-carrier or recent-version-only solution."
+   },
+   {
+    "id": "f_talent",
+    "statement": "Recognized Android reverse-engineering talent has already localized RCS provisioning to the Asterism/Constellation GMS services and the CompositeToken header.",
+    "tier": "personnel_flow",
+    "lead_lag": "leading",
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_benwaffle"
+    ],
+    "dated_at": "2025-08",
+    "crowdedness": "low",
+    "unexamined_premise": "That mapping will convert into a merged implementation."
+   },
+   {
+    "id": "f_apple_rcs",
+    "statement": "Apple's addition of RCS and strong North American adoption make cross-platform RCS strategically important, increasing pressure to reach it from de-Googled devices.",
+    "tier": "event_signal",
+    "lead_lag": "concurrent",
+    "evidence_ids": [
+     "ev_apple_rcs"
+    ],
+    "dated_at": "2024-2025",
+    "crowdedness": "high",
+    "unexamined_premise": "That Google Messages compatibility (not generic RCS) is the required target."
+   },
+   {
+    "id": "f_standard",
+    "statement": "GSMA RCC.14/TS43 fully specify the client provisioning flow and AOSP service_entitlement implements it, yet no public microG binding exists.",
+    "tier": "standards_and_prepublication",
+    "lead_lag": "lagging",
+    "evidence_ids": [
+     "ev_rcc14",
+     "ev_ts43"
+    ],
+    "dated_at": "2020-2025",
+    "crowdedness": "medium",
+    "unexamined_premise": "That Google follows the standard for the GMS-only steps."
+   },
+   {
+    "id": "f_noacad",
+    "statement": "No academic literature covers de-Googled RCS provisioning; the authoritative material is source code and telco specs, not papers.",
+    "tier": "standards_and_prepublication",
+    "lead_lag": "lagging",
+    "evidence_ids": [
+     "ev_noacad"
+    ],
+    "dated_at": "2026",
+    "crowdedness": "low",
+    "unexamined_premise": "That absence of papers means the problem is unstudied rather than merely non-academic."
+   }
+  ],
+  "commitment_literature_gap": {
+   "statement": "Prepaid bounty capital and the exact reverse-engineering talent are already committed to a microG RCS fix, while no implementation has shipped and no writeup or paper documents one -- the gap between committed demand/talent and a shipped artifact is the opportunity.",
+   "committed_finding_ids": [
+    "f_bounty",
+    "f_talent"
+   ],
+   "literature_finding_ids": [
+    "f_standard",
+    "f_noacad"
+   ],
+   "why_open": "The provisioning surface is mapped and the standard side is specified, but the Google-extension token assembly plus the EAP-AKA credential path have not been integrated into microG, and the make-or-break attestation-enforcement question is untested."
+  }
+ },
+ "recommended_phase": "CANDIDATE_TOPICS"
+}

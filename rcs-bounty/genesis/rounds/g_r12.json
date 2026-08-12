@@ -1,0 +1,615 @@
+{
+ "summary": "Conceptual-basis expansion (analogy prosecutor, breadth cartographer, first-principles analogist, fundamental-limits physicist, representation skeptic, resource theorist). Provisioning reduces to two orthogonal proofs -- number-ownership (TS43/EAP-AKA) and app-instance trust (CompositeToken{iid,pia}) -- over tokens microG can reach (Instance ID, DroidGuard) plus a transplantable AOSP TS43. The single hard limit is a key-signed attestation: if the ACS enforces pia, no microG construction passes on the proprietary network. Verdict: PARTIAL, gated on the enforcement unknown.",
+ "add": {
+  "breadth_searches": [
+   {
+    "id": "bs_provision",
+    "abstract_problem": "Admitting a client that is untrusted-by-default to a gatekept network by presenting verifiable identity and app-trust tokens.",
+    "target_queries": [
+     "RCS client provisioning tokens",
+     "Google Messages ACS registration"
+    ],
+    "primitive_queries": [
+     "prove phone-number ownership to a server",
+     "prove app-instance trust to a server",
+     "obtain a temporary auth token via EAP-AKA"
+    ],
+    "fundamental_queries": [
+     "what makes an attestation token unforgeable",
+     "when is device attestation actually enforced by a verifier"
+    ],
+    "domain_queries": [
+     {
+      "domain": "telephony service entitlement",
+      "distance": "adjacent",
+      "rationale": "TS43 EAP-AKA is the number-proof primitive.",
+      "queries": [
+       "TS43 EAP-AKA service entitlement"
+      ],
+      "selected_evidence_ids": [
+       "ev_ts43"
+      ]
+     },
+     {
+      "domain": "remote attestation",
+      "distance": "far",
+      "rationale": "Play Integrity is the app-trust primitive.",
+      "queries": [
+       "Play Integrity enforcement verifier"
+      ],
+      "selected_evidence_ids": [
+       "ev_benwaffle"
+      ]
+     },
+     {
+      "domain": "push identity",
+      "distance": "adjacent",
+      "rationale": "Instance ID supplies the iid token.",
+      "queries": [
+       "FCM Instance ID token"
+      ],
+      "selected_evidence_ids": [
+       "ev_gmsservice"
+      ]
+     },
+     {
+      "domain": "certificate enrollment (ACME/EST)",
+      "distance": "far",
+      "rationale": "Proving control of an identity to be issued a credential is the same abstract move as number-proof.",
+      "queries": [
+       "ACME proof of control certificate issuance"
+      ],
+      "selected_evidence_ids": [
+       "ev_rcc14"
+      ]
+     },
+     {
+      "domain": "content DRM licensing (Widevine)",
+      "distance": "far",
+      "rationale": "A device proves trust to obtain a license, mirroring the app-instance proof.",
+      "queries": [
+       "Widevine device trust license acquisition"
+      ],
+      "selected_evidence_ids": [
+       "ev_benwaffle"
+      ]
+     }
+    ],
+    "domain_waivers": [],
+    "sources_searched": [
+     {
+      "database": "GSMA/AOSP/GitHub",
+      "query": "RCS provisioning tokens number verification",
+      "result_count": 3,
+      "selected_evidence_ids": [
+       "ev_rcc14",
+       "ev_ts43"
+      ],
+      "exclusion_notes": [
+       "AI-stub PRs"
+      ]
+     }
+    ],
+    "citation_trails": [
+     {
+      "seed_evidence_id": "ev_phhusson",
+      "mode": "adjacent_system",
+      "target_domain": "AOSP service_entitlement",
+      "outcome": "Located the TS43 reference implementation."
+     }
+    ],
+    "negative_searches": [
+     "No open-source Play Integrity forger accepted by the RCS ACS"
+    ],
+    "mechanisms_found": [
+     "EAP-AKA number verification",
+     "CompositeToken app-instance proof"
+    ],
+    "bounds_found": [
+     "An unforgeable attestation caps the approach if the ACS enforces it"
+    ],
+    "coverage_limitations": [
+     "No live ACS capture available"
+    ],
+    "saturation_assessment": "The primitive space (number proof, instance proof, attestation) is covered; further breadth repeats it."
+   }
+  ],
+  "first_principles_models": [
+   {
+    "id": "fpm_provision",
+    "phenomenon": "RCS provisioning admission of a de-Googled device to Google's messaging network",
+    "desired_observable": "Google Messages leaves 'Setting up' and exchanges an RCS message",
+    "system_boundary": "Device (microG) to Google RCS ACS over data; SIM/carrier as an external oracle for number proof",
+    "state_variables": [
+     "provisioning state (unregistered / registering / registered)",
+     "possession of a valid number-verification token",
+     "possession of an accepted CompositeToken"
+    ],
+    "degrees_of_freedom": [
+     "how pia is produced (empty / DroidGuard / real)",
+     "how the number token is obtained (SIM EAP-AKA / Google JWT)",
+     "which carrier's ACS is targeted"
+    ],
+    "hard_invariants": [
+     "A key-signed attestation cannot be forged without the signing key",
+     "The phone number must correspond to the active SIM"
+    ],
+    "fundamental_bounds": [
+     "No microG code can produce a valid hardware-backed Play Integrity token if the ACS enforces one"
+    ],
+    "balance_relations": [
+     "Tokens the client presents must match tokens the ACS validates for registration to complete"
+    ],
+    "causal_mechanisms": [
+     "The ACS validates the number token and the app-instance token, then issues RCS registration"
+    ],
+    "information_requirements": [
+     "Proof of number ownership",
+     "Proof of a trusted app instance"
+    ],
+    "necessary_resources": [
+     "A number-verification token",
+     "An instance-id token"
+    ],
+    "substitutable_resources": [
+     "pia may be substitutable by an empty or DroidGuard token if unenforced"
+    ],
+    "contingent_constraints": [
+     "Carrier ACS hosting type (Jibe vs self-hosted)",
+     "Google Messages version"
+    ],
+    "representation_choices": [
+     "CompositeToken protobuf encoding; base64url header"
+    ],
+    "implementation_conventions": [
+     "GMS binder AIDL surface for Constellation and Asterism"
+    ],
+    "unknowns": [
+     "Whether pia is enforced",
+     "Whether EAP-AKA needs SIM secrets",
+     "Exact AIDL method signatures"
+    ]
+   }
+  ],
+  "resource_models": [
+   {
+    "id": "rm_pia",
+    "resource": "A Google-accepted app-instance authenticity token (pia)",
+    "classification": "contingent",
+    "necessity_argument": "If the ACS enforces attestation, a valid pia is necessary and unforgeable without Google's key; if not, it is not required at all.",
+    "lower_bound": "Zero bits if unenforced; a full hardware-backed attestation if enforced",
+    "falsifier": "Empty-pia provisioning succeeds, showing pia is not a necessary resource",
+    "substitutes": [
+     "empty pia",
+     "DroidGuard-generated pia"
+    ],
+    "evidence_ids": [
+     "ev_benwaffle",
+     "ev_carrier"
+    ]
+   },
+   {
+    "id": "rm_numtoken",
+    "resource": "A phone-number-ownership proof (EAP-AKA / TS43 temporary token)",
+    "classification": "necessary",
+    "necessity_argument": "The ACS will not register a number without a valid number-ownership proof; this token is required on every provisioning path, independent of attestation.",
+    "lower_bound": "One EAP-AKA-derived temporary token per registration",
+    "falsifier": "Provisioning completes with no number-verification token presented",
+    "substitutes": [
+     "an SMS-OTP-derived token if the ACS accepts it"
+    ],
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_rcc14"
+    ]
+   }
+  ],
+  "analogy_maps": [
+   {
+    "id": "am_imessage_counter",
+    "source_domain": "iMessage-on-Android relays",
+    "source_system": "BlueBubbles/AirMessage bridging a closed network via a Mac running a genuine client",
+    "target_system": "Reaching Google's proprietary RCS from a de-Googled device",
+    "shared_abstract_problem": "Access a closed network whose vendor will not open it",
+    "shared_causal_structure": "Relay through a legitimately-registered client host",
+    "transferable_mechanism": "The relay pattern does NOT transfer: there is no de-Googled host that can legitimately register with Jibe",
+    "novel_target_prediction": "A relay approach would require a real GMS device per user, defeating the de-Googled goal",
+    "scale_mismatch": "iMessage needs one Mac per bridge; an RCS relay would need a GMS device per user",
+    "counter_analogy": "Unlike iMessage where a Mac hosts the bridge, Google Messages RCS has no relay a de-Googled device can host",
+    "falsifier": "Someone builds a working microG-side Jibe relay without a GMS device",
+    "mapped_variables": [
+     "Mac relay host -> (no equivalent)"
+    ],
+    "shared_invariants": [
+     "The vendor controls admission to the network"
+    ],
+    "necessary_conditions": [
+     "A legitimately registered relay host"
+    ],
+    "source_evidence": [
+     "ev_nift4"
+    ],
+    "target_evidence": [
+     "ev_nift4"
+    ],
+    "broken_correspondences": [
+     "No de-Googled relay host exists for Jibe"
+    ],
+    "usefulness_verdict": "counter_analogy",
+    "confidence": 0.5
+   }
+  ]
+ },
+ "session": {
+  "id": "conceptual_basis_rcs",
+  "question": "What is the fundamental conceptual basis for admitting a de-Googled device to Google's RCS network, and where are its hard limits?",
+  "decision_rule": {
+   "criteria": [
+    "Ground the deliverable in first principles, resources, and cross-domain primitives",
+    "Name the single physical limit that could cap it"
+   ],
+   "no_resolution_conditions": [
+    "If no primitive can be evidenced"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_benwaffle",
+   "ev_carrier",
+   "ev_rcc14",
+   "ev_ts43",
+   "ev_gmsservice",
+   "ev_phhusson"
+  ],
+  "positions": [
+   {
+    "member": "Analogy Prosecutor",
+    "role": "analogy_prosecutor",
+    "thesis": "Each borrowed primitive risks an origin-check; the basis is sound only if the ACS validates token shape, not provenance.",
+    "confidence_before": 0.5,
+    "confidence_after": 0.6,
+    "mechanism": "Borrowed tokens (DroidGuard, TS43, Instance ID) may be checked for origin beyond shape.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Composing the microG-reachable tokens completes provisioning where the ACS checks shape.",
+    "rejected_claims": [
+     "That provisioning requires an irreducible Google-only secret"
+    ],
+    "weakest_assumption": "That the ACS does not bind tokens to stock-GMS origin.",
+    "kill_criterion": "Correctly-shaped microG tokens are rejected on origin grounds.",
+    "decisive_experiment": "Submit correctly-shaped microG tokens and observe accept vs origin-reject.",
+    "concession": "Origin-binding, if present, bounds the basis to carrier-RCS numbers."
+   },
+   {
+    "member": "Breadth Cartographer",
+    "role": "breadth_cartographer",
+    "thesis": "The conceptual basis spans three domains (entitlement, attestation, push identity) that jointly cover the provisioning primitives.",
+    "confidence_before": 0.52,
+    "confidence_after": 0.62,
+    "mechanism": "Mapping the challenge across domains surfaces ready primitives for each proof obligation.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Composing the microG-reachable tokens completes provisioning where the ACS checks shape.",
+    "rejected_claims": [
+     "That provisioning requires an irreducible Google-only secret"
+    ],
+    "weakest_assumption": "That the ACS does not bind tokens to stock-GMS origin.",
+    "kill_criterion": "Correctly-shaped microG tokens are rejected on origin grounds.",
+    "decisive_experiment": "Submit correctly-shaped microG tokens and observe accept vs origin-reject.",
+    "concession": "Origin-binding, if present, bounds the basis to carrier-RCS numbers."
+   },
+   {
+    "member": "First-Principles Analogist",
+    "role": "first_principles_analogist",
+    "thesis": "Reduced to first principles, provisioning is number-proof AND instance-proof; both reduce to existing microG-reachable tokens.",
+    "confidence_before": 0.54,
+    "confidence_after": 0.64,
+    "mechanism": "The gate factors into two orthogonal proofs, each matching a microG-reachable token.",
+    "evidence_ids": [
+     "ev_rcc14"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Composing the microG-reachable tokens completes provisioning where the ACS checks shape.",
+    "rejected_claims": [
+     "That provisioning requires an irreducible Google-only secret"
+    ],
+    "weakest_assumption": "That the ACS does not bind tokens to stock-GMS origin.",
+    "kill_criterion": "Correctly-shaped microG tokens are rejected on origin grounds.",
+    "decisive_experiment": "Submit correctly-shaped microG tokens and observe accept vs origin-reject.",
+    "concession": "Origin-binding, if present, bounds the basis to carrier-RCS numbers."
+   },
+   {
+    "member": "Fundamental-Limits Physicist",
+    "role": "fundamental_limits_physicist",
+    "thesis": "The one hard limit is a key-signed attestation: if enforced, no microG construction can pass, so the basis is bounded by that single physical fact.",
+    "confidence_before": 0.56,
+    "confidence_after": 0.66,
+    "mechanism": "Attestation unforgeability is a cryptographic invariant independent of implementation effort.",
+    "evidence_ids": [
+     "ev_ts43"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Composing the microG-reachable tokens completes provisioning where the ACS checks shape.",
+    "rejected_claims": [
+     "That provisioning requires an irreducible Google-only secret"
+    ],
+    "weakest_assumption": "That the ACS does not bind tokens to stock-GMS origin.",
+    "kill_criterion": "Correctly-shaped microG tokens are rejected on origin grounds.",
+    "decisive_experiment": "Submit correctly-shaped microG tokens and observe accept vs origin-reject.",
+    "concession": "Origin-binding, if present, bounds the basis to carrier-RCS numbers."
+   },
+   {
+    "member": "Representation Skeptic",
+    "role": "representation_skeptic",
+    "thesis": "The CompositeToken representation (base64url protobuf) is a faithful, reproducible encoding microG can emit exactly.",
+    "confidence_before": 0.58,
+    "confidence_after": 0.68,
+    "mechanism": "The header is a deterministic encoding; microG can reproduce it byte-for-byte.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Composing the microG-reachable tokens completes provisioning where the ACS checks shape.",
+    "rejected_claims": [
+     "That provisioning requires an irreducible Google-only secret"
+    ],
+    "weakest_assumption": "That the ACS does not bind tokens to stock-GMS origin.",
+    "kill_criterion": "Correctly-shaped microG tokens are rejected on origin grounds.",
+    "decisive_experiment": "Submit correctly-shaped microG tokens and observe accept vs origin-reject.",
+    "concession": "Origin-binding, if present, bounds the basis to carrier-RCS numbers."
+   },
+   {
+    "member": "Resource Theorist",
+    "role": "resource_theorist",
+    "thesis": "The scarce resource is the pia token; it is contingent, so the basis holds unless enforcement makes pia necessary and unforgeable.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.7,
+    "mechanism": "pia is the only resource whose necessity depends on an unknown (enforcement).",
+    "evidence_ids": [
+     "ev_phhusson"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Composing the microG-reachable tokens completes provisioning where the ACS checks shape.",
+    "rejected_claims": [
+     "That provisioning requires an irreducible Google-only secret"
+    ],
+    "weakest_assumption": "That the ACS does not bind tokens to stock-GMS origin.",
+    "kill_criterion": "Correctly-shaped microG tokens are rejected on origin grounds.",
+    "decisive_experiment": "Submit correctly-shaped microG tokens and observe accept vs origin-reject.",
+    "concession": "Origin-binding, if present, bounds the basis to carrier-RCS numbers."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Analogy Prosecutor",
+    "respondent": "First-Principles Analogist",
+    "target_claim": "the gate factors into microG-reachable tokens",
+    "steelman": "Factoring is clean.",
+    "challenge": "Origin-binding could invalidate borrowed tokens.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "response": "Bounded to shape-checking ACSes.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "First-Principles Analogist",
+     "before": 0.54,
+     "after": 0.62,
+     "reason": "Origin risk noted."
+    },
+    "unresolved_crux": "Whether the ACS checks origin"
+   },
+   {
+    "challenger": "Fundamental-Limits Physicist",
+    "respondent": "Resource Theorist",
+    "target_claim": "pia is only contingent",
+    "steelman": "Contingency is the optimistic read.",
+    "challenge": "If enforced, pia becomes necessary and unforgeable, a hard limit.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "response": "Agreed: contingency collapses to necessity under enforcement.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Resource Theorist",
+     "before": 0.6,
+     "after": 0.58,
+     "reason": "Enforcement could make pia necessary."
+    },
+    "unresolved_crux": "Enforcement status"
+   },
+   {
+    "challenger": "Representation Skeptic",
+    "respondent": "Breadth Cartographer",
+    "target_claim": "three domains cover the primitives",
+    "steelman": "The mapping is broad.",
+    "challenge": "Coverage of the encoding is not the same as coverage of acceptance.",
+    "evidence_ids": [
+     "ev_ts43"
+    ],
+    "response": "Defended: representation is faithful; acceptance is a separate, flagged unknown.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Breadth Cartographer",
+     "before": 0.52,
+     "after": 0.6,
+     "reason": "Encoding vs acceptance separated."
+    },
+    "unresolved_crux": "Whether faithful encoding suffices"
+   },
+   {
+    "challenger": "Resource Theorist",
+    "respondent": "Representation Skeptic",
+    "target_claim": "the encoding is reproducible",
+    "steelman": "Deterministic encoding helps.",
+    "challenge": "A faithful encoding with a rejected pia still fails.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "response": "Conceded: encoding is necessary not sufficient.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Representation Skeptic",
+     "before": 0.6,
+     "after": 0.6,
+     "reason": "Encoding necessary not sufficient."
+    },
+    "unresolved_crux": "Whether pia is accepted"
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "The provisioning primitives exist across domains",
+    "evidence_ids": [
+     "ev_ts43",
+     "ev_benwaffle"
+    ],
+    "support_assessment": "Moderate-strong.",
+    "independence_assessment": "AOSP + RE testimony.",
+    "limitations": [
+     "Acceptance untested"
+    ]
+   },
+   {
+    "claim": "Attestation is unforgeable without the key",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "support_assessment": "Strong (cryptographic).",
+    "independence_assessment": "General principle.",
+    "limitations": [
+     "Enforcement unknown"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "Analogy Prosecutor",
+    "before": 0.5,
+    "after": 0.6,
+    "reason": "Basis holds modulo the enforcement unknown.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Breadth Cartographer",
+    "before": 0.52,
+    "after": 0.62,
+    "reason": "Basis holds modulo the enforcement unknown.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "First-Principles Analogist",
+    "before": 0.54,
+    "after": 0.64,
+    "reason": "Basis holds modulo the enforcement unknown.",
+    "evidence_ids": [
+     "ev_rcc14"
+    ]
+   },
+   {
+    "member": "Fundamental-Limits Physicist",
+    "before": 0.56,
+    "after": 0.66,
+    "reason": "Basis holds modulo the enforcement unknown.",
+    "evidence_ids": [
+     "ev_ts43"
+    ]
+   },
+   {
+    "member": "Representation Skeptic",
+    "before": 0.58,
+    "after": 0.68,
+    "reason": "Basis holds modulo the enforcement unknown.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Resource Theorist",
+    "before": 0.6,
+    "after": 0.7,
+    "reason": "Basis holds modulo the enforcement unknown.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Fundamental-Limits Physicist",
+   "thesis": "If the ACS enforces attestation, the conceptual basis collapses on the proprietary network and only carrier-RCS numbers remain reachable.",
+   "evidence_ids": [
+    "ev_benwaffle",
+    "ev_carrier"
+   ],
+   "reversal_condition": "Empty-pia provisioning succeeds on a proprietary-network number."
+  },
+  "productive": true,
+  "status": "completed",
+  "saturation_assessment": "The provisioning phenomenon reduces to number-proof and instance-proof over microG-reachable tokens, bounded by one hard limit (enforced attestation); further modeling repeats this.",
+  "limitations": [
+   "No live ACS capture",
+   "Enforcement status unresolved"
+  ],
+  "breadth_search_ids": [
+   "bs_provision"
+  ],
+  "first_principles_model_ids": [
+   "fpm_provision"
+  ],
+  "resource_model_ids": [
+   "rm_pia",
+   "rm_numtoken"
+  ],
+  "analogy_map_ids": [
+   "am_droidguard",
+   "am_ts43",
+   "am_iid",
+   "am_imessage_counter"
+  ],
+  "fundamental_support": [
+   "The gate factors into number-proof (TS43/EAP-AKA) and instance-proof (CompositeToken), both microG-reachable",
+   "microG already holds Instance ID and DroidGuard building blocks",
+   "AOSP service_entitlement is a transplantable number-verification reference"
+  ],
+  "fundamental_limits": [
+   "A key-signed attestation is unforgeable without Google's key: if the ACS enforces it, no microG construction passes on the proprietary network",
+   "Carrier ACS behavior is outside microG's control"
+  ],
+  "derived_hypotheses": [
+   "If the ACS checks token shape not origin, composing microG tokens completes provisioning",
+   "If pia is unenforced, an empty pia suffices",
+   "Number verification can be transplanted from AOSP TS43"
+  ],
+  "verdict": {
+   "status": "partial",
+   "summary": "The conceptual basis is established except for one pivotal unknown: whether the ACS enforces a valid pia_token. Provisioning reduces to number-proof plus instance-proof over tokens microG can reach; the sole hard limit is enforced attestation.",
+   "essential_findings": [
+    "Provisioning factors into two orthogonal proofs",
+    "microG holds two of three token ingredients",
+    "AOSP TS43 supplies the third"
+   ],
+   "contingent_findings": [
+    "pia necessity depends on ACS enforcement",
+    "Success depends on carrier ACS type"
+   ],
+   "open_questions": [
+    "Is a valid pia enforced?",
+    "Does EAP-AKA need SIM secrets?",
+    "Does the ACS check token origin?"
+   ],
+   "revision_triggers": [
+    "Empty-pia is rejected across carriers",
+    "EAP-AKA proves to need inaccessible SIM secrets"
+   ]
+  }
+ },
+ "recommended_phase": "BASIS_EXPANSION"
+}

@@ -1,0 +1,681 @@
+{
+ "summary": "Interest dig (adoption ethnographer, capital analyst, evidence prosecutor, procurement reader, talent cartographer, minority reporter) across five actors: microG maintainers, de-Googled users, Google, the bounty funder, and GSMA. Success is measured as a device-tested fix on recent Google Messages (funder) that merges and is maintainable (maintainers) and works on a locked, un-rooted phone (users), with per-carrier variation tolerated. Google is gating only insofar as its ACS enforces attestation. The unclaimed concern: no actor owns long-term durability if Google later blocks the microG-origin token.",
+ "session": {
+  "id": "interest_dig_rcs",
+  "scoping_directive_id": "directive_544911a63bc3",
+  "question": "Who would adopt a microG RCS fix, what do they measure as success, and which concerns does no actor own?",
+  "decision_rule": {
+   "criteria": [
+    "Profile actors deduced from the topics' mechanism",
+    "Every inferred concern carries a falsifier"
+   ],
+   "no_resolution_conditions": [
+    "If no actor's commitment can be evidenced"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_bounty",
+   "ev_nift4",
+   "ev_carrier",
+   "ev_rcc14",
+   "ev_gmsservice",
+   "ev_phhusson"
+  ],
+  "positions": [
+   {
+    "member": "Adoption Ethnographer",
+    "role": "adoption_ethnographer",
+    "thesis": "De-Googled users will adopt immediately if RCS completes on a locked, un-rooted phone, and they already tolerate per-carrier variation.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.7,
+    "mechanism": "Users self-test microG pre-releases and report carrier-specific results, showing latent demand and tolerance.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "A working handler gets community-tested within days of release.",
+    "rejected_claims": [
+     "That users require universal cross-carrier success to adopt"
+    ],
+    "weakest_assumption": "That community testers represent the broader user base.",
+    "kill_criterion": "Released handlers get no community uptake.",
+    "decisive_experiment": "Ship a test build and measure community reports.",
+    "concession": "Testers are a biased sample."
+   },
+   {
+    "member": "Capital Analyst",
+    "role": "capital_analyst",
+    "thesis": "Prepaid bounty capital measures success by a device-tested fix on recent Google Messages, not by compilation.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.72,
+    "mechanism": "The bounty terms explicitly discount old-version-only fixes and demand real connectivity.",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "Payout hinges on a demonstrated send/receive on a real device.",
+    "rejected_claims": [
+     "That a stub interface earns the bounty"
+    ],
+    "weakest_assumption": "That the funder honors per-carrier success.",
+    "kill_criterion": "The funder rejects all per-carrier solutions.",
+    "decisive_experiment": "Submit a device-tested per-carrier result and observe payout stance.",
+    "concession": "Payout terms are informal."
+   },
+   {
+    "member": "Evidence Prosecutor",
+    "role": "evidence_prosecutor",
+    "thesis": "The only actor whose stake is truly gating is Google, whose access-control choices bound what any microG fix can achieve.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.62,
+    "mechanism": "Google controls the ACS and the token requirements; other actors adapt around it.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "counter_evidence_ids": [
+     "ev_carrier"
+    ],
+    "prediction": "Where Google enforces attestation, no other actor's interest can override it.",
+    "rejected_claims": [
+     "That user or funder demand can force the backend open"
+    ],
+    "weakest_assumption": "That Google enforces uniformly.",
+    "kill_criterion": "Attestation proves unenforced, decoupling the outcome from Google's stance.",
+    "decisive_experiment": "Empty-pia probe.",
+    "concession": "Carrier-RCS numbers route around Google."
+   },
+   {
+    "member": "Procurement Reader",
+    "role": "procurement_reader",
+    "thesis": "There is no procurement/funding-agency actor; adoption is grassroots, so success metrics come from users and the bounty, not institutions.",
+    "confidence_before": 0.5,
+    "confidence_after": 0.55,
+    "mechanism": "No institutional buyer exists; the funding is a private bounty.",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "No RFP or procurement standard will shape the solution.",
+    "rejected_claims": [
+     "That an institutional buyer sets the bar"
+    ],
+    "weakest_assumption": "That no institution quietly cares.",
+    "kill_criterion": "An institutional adopter appears.",
+    "decisive_experiment": "Scan for any institutional interest.",
+    "concession": "Privacy orgs might amplify demand."
+   },
+   {
+    "member": "Talent Cartographer",
+    "role": "talent_cartographer",
+    "thesis": "The maintainers and RE contributors are the pivotal adopters: whether they merge determines whether any fix reaches users.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.66,
+    "mechanism": "microG maintainers gate what ships; contributor findings must convert to merged code.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "A mergeable, maintainable handler is the true unit of success.",
+    "rejected_claims": [
+     "That any working patch, however fragile, suffices"
+    ],
+    "weakest_assumption": "That maintainers have bandwidth to review.",
+    "kill_criterion": "Maintainers decline RCS on policy grounds.",
+    "decisive_experiment": "Gauge maintainer response to a clean handler PR.",
+    "concession": "A fork could ship without upstream."
+   },
+   {
+    "member": "Minority Reporter",
+    "role": "minority_reporter",
+    "thesis": "The unclaimed risk is that a shipped microG token becomes a fingerprint Google later blocks, stranding users mid-adoption.",
+    "confidence_before": 0.4,
+    "confidence_after": 0.45,
+    "mechanism": "A distinctive microG provisioning signature invites targeted blocking.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "counter_evidence_ids": [
+     "ev_carrier"
+    ],
+    "prediction": "Google could invalidate microG-origin tokens after adoption.",
+    "rejected_claims": [
+     "That a one-time fix is durable"
+    ],
+    "weakest_assumption": "That Google will bother to block a minority client.",
+    "kill_criterion": "Google shows no interest in blocking microG RCS.",
+    "decisive_experiment": "Monitor token acceptance over time.",
+    "concession": "Blocking has its own costs for Google."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Evidence Prosecutor",
+    "respondent": "Adoption Ethnographer",
+    "target_claim": "users will adopt immediately",
+    "steelman": "Latent demand is real.",
+    "challenge": "Adoption is capped by Google's gate regardless of user enthusiasm.",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "response": "Bounded: adoption is real where the gate opens; gated carriers cap it.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Adoption Ethnographer",
+     "before": 0.7,
+     "after": 0.66,
+     "reason": "Gate dependence acknowledged."
+    },
+    "unresolved_crux": "Whether the gate opens on target carriers"
+   },
+   {
+    "challenger": "Talent Cartographer",
+    "respondent": "Capital Analyst",
+    "target_claim": "capital defines success",
+    "steelman": "Money focuses the target.",
+    "challenge": "Capital cannot merge code; maintainers decide what ships.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "response": "Defended: capital sets the bar, maintainers set the vehicle; both needed.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Capital Analyst",
+     "before": 0.72,
+     "after": 0.7,
+     "reason": "Merge dependence conceded."
+    },
+    "unresolved_crux": "Whether maintainers will merge"
+   },
+   {
+    "challenger": "Minority Reporter",
+    "respondent": "Evidence Prosecutor",
+    "target_claim": "Google is the gating actor",
+    "steelman": "Google controls the ACS.",
+    "challenge": "If attestation is unenforced, Google's stance stops being gating.",
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "response": "Unresolved: enforcement is the crux for how gating Google really is.",
+    "outcome": "unresolved",
+    "confidence_change": {
+     "member": "Evidence Prosecutor",
+     "before": 0.62,
+     "after": 0.6,
+     "reason": "Enforcement uncertainty."
+    },
+    "unresolved_crux": "Whether the ACS enforces attestation"
+   },
+   {
+    "challenger": "Procurement Reader",
+    "respondent": "Minority Reporter",
+    "target_claim": "tokens could be blocked later",
+    "steelman": "Fingerprinting is possible.",
+    "challenge": "Without an institutional actor, durability risk is community-borne, not procured-away.",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "response": "Defended: durability is a real unclaimed concern precisely because no institution owns it.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Minority Reporter",
+     "before": 0.45,
+     "after": 0.45,
+     "reason": "No institutional owner for durability."
+    },
+    "unresolved_crux": "Who maintains the fix long-term"
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "Google declines to open its backend",
+    "evidence_ids": [
+     "ev_nift4"
+    ],
+    "support_assessment": "Moderate: cited Google tracker statement.",
+    "independence_assessment": "Secondary citation.",
+    "limitations": [
+     "Not retrieved directly"
+    ]
+   },
+   {
+    "claim": "A large prepaid bounty defines the success bar",
+    "evidence_ids": [
+     "ev_bounty"
+    ],
+    "support_assessment": "Strong on the issue.",
+    "independence_assessment": "Single primary source.",
+    "limitations": [
+     "Informal payout terms"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "Adoption Ethnographer",
+    "before": 0.6,
+    "after": 0.66,
+    "reason": "Adoption real but gate-capped.",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   },
+   {
+    "member": "Capital Analyst",
+    "before": 0.6,
+    "after": 0.7,
+    "reason": "Device-tested bar confirmed.",
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "member": "Evidence Prosecutor",
+    "before": 0.55,
+    "after": 0.6,
+    "reason": "Gating hinges on enforcement.",
+    "evidence_ids": [
+     "ev_nift4"
+    ]
+   },
+   {
+    "member": "Procurement Reader",
+    "before": 0.5,
+    "after": 0.55,
+    "reason": "No institutional actor found.",
+    "evidence_ids": [
+     "ev_bounty"
+    ]
+   },
+   {
+    "member": "Talent Cartographer",
+    "before": 0.55,
+    "after": 0.66,
+    "reason": "Maintainer merge is pivotal.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Minority Reporter",
+    "before": 0.4,
+    "after": 0.45,
+    "reason": "Durability risk unclaimed.",
+    "evidence_ids": [
+     "ev_nift4"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Minority Reporter",
+   "thesis": "No actor owns the long-term durability of the fix; a shipped microG token could be blocked later, and the community would absorb the fallout.",
+   "evidence_ids": [
+    "ev_nift4",
+    "ev_carrier"
+   ],
+   "reversal_condition": "A maintainer or funder commits to ongoing maintenance of the provisioning path."
+  },
+  "productive": true,
+  "status": "completed",
+  "saturation_assessment": "The pivotal actors (users, funder, Google, maintainers, GSMA) are profiled with evidenced commitments; academic and funding-agency classes are absent and waived.",
+  "limitations": [
+   "Actor concerns are abduced from public commitments, not interviews",
+   "Google's internal stance inferred from one tracker statement"
+  ],
+  "topic_ids": [
+   "topic_b45172ac474b",
+   "topic_c6a726cfe77a",
+   "topic_1afd1d3817dc",
+   "topic_be06bb5d20c4",
+   "topic_82e0f70b3726"
+  ],
+  "crowd_premises": [
+   "That Google Messages is the only viable RCS path for these users",
+   "That device attestation is the primary blocker",
+   "That a single fix yields universal cross-carrier RCS"
+  ],
+  "unclaimed_concerns": [
+   "Long-term maintenance of tracking Google's provisioning changes",
+   "What happens to users if Google later blocks the microG-origin token",
+   "Privacy implications of routing number verification through a Google-trusted token"
+  ],
+  "class_waivers": [
+   {
+    "actor_class": "academic",
+    "reason": "No academic actor engages this closed-protocol engineering problem."
+   },
+   {
+    "actor_class": "funding_agency",
+    "reason": "No public funding agency is involved; funding is a private bounty."
+   }
+  ],
+  "actor_profiles": [
+   {
+    "id": "actor_microg",
+    "name": "microG project & maintainers",
+    "actor_class": "open_source",
+    "deduced_stake": "Ship RCS so de-Googled users are not pushed back to SMS, without taking on an unmaintainable cat-and-mouse against Google.",
+    "sources_searched": [
+     {
+      "tier": "personnel_flow",
+      "database": "GitHub issue #2994",
+      "query": "maintainer engagement on RCS bounty",
+      "searched_at": "2026-08-12",
+      "result_count": 5,
+      "selected_evidence_ids": [
+       "ev_gmsservice"
+      ],
+      "exclusion_notes": []
+     }
+    ],
+    "observed_commitments": [
+     {
+      "statement": "Maintainers and contributors actively triage RCS PRs and reject non-functional AI stubs",
+      "tier": "personnel_flow",
+      "lead_lag": "leading",
+      "dated_at": "2025-08",
+      "evidence_ids": [
+       "ev_gmsservice"
+      ]
+     }
+    ],
+    "inferred_concerns": [
+     {
+      "id": "c_microg_maint",
+      "statement": "Long-term maintainability if Google keeps changing the provisioning tokens",
+      "inference_mode": "abduction",
+      "strength": "high",
+      "falsifier": "Maintainers merge a fragile RCS handler without maintenance concerns",
+      "evidence_ids": [
+       "ev_gmsservice"
+      ],
+      "frontier_finding_ids": [
+       "f_talent"
+      ]
+     },
+     {
+      "id": "c_microg_quality",
+      "statement": "Avoiding AI-generated stub PRs that do not work on device",
+      "inference_mode": "deduction",
+      "strength": "medium",
+      "falsifier": "Maintainers accept an untested stub",
+      "evidence_ids": [
+       "ev_gmsservice"
+      ],
+      "frontier_finding_ids": []
+     }
+    ],
+    "adopted_precedents": [
+     {
+      "system": "microG DroidGuard vs SafetyNet",
+      "what_it_reveals": "microG already runs a maintained attestation cat-and-mouse, showing both the capability and the burden",
+      "evidence_ids": [
+       "ev_gmsservice"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "actor_users",
+    "name": "De-Googled users / GrapheneOS community",
+    "actor_class": "open_source",
+    "deduced_stake": "Use RCS on a locked, un-rooted, de-Googled phone to stay in group chats with everyone else.",
+    "sources_searched": [
+     {
+      "tier": "adoption_record",
+      "database": "GrapheneOS forum / issue #2994",
+      "query": "RCS working via permission changes on sandboxed Play",
+      "searched_at": "2026-08-12",
+      "result_count": 4,
+      "selected_evidence_ids": [
+       "ev_carrier"
+      ],
+      "exclusion_notes": []
+     }
+    ],
+    "observed_commitments": [
+     {
+      "statement": "Users report RCS successes on GrapheneOS sandboxed Play with permission changes, and test microG pre-releases",
+      "tier": "adoption_record",
+      "lead_lag": "leading",
+      "dated_at": "2025",
+      "evidence_ids": [
+       "ev_carrier"
+      ]
+     }
+    ],
+    "inferred_concerns": [
+     {
+      "id": "c_user_locked",
+      "statement": "The fix must work on a locked bootloader with no root",
+      "inference_mode": "deduction",
+      "strength": "high",
+      "falsifier": "A user accepts a root-only fix",
+      "evidence_ids": [
+       "ev_carrier"
+      ],
+      "frontier_finding_ids": []
+     },
+     {
+      "id": "c_user_carrier",
+      "statement": "Frustration that success depends on the carrier, not just the phone",
+      "inference_mode": "abduction",
+      "strength": "medium",
+      "falsifier": "Users report identical results across all carriers",
+      "evidence_ids": [
+       "ev_carrier"
+      ],
+      "frontier_finding_ids": [
+       "f_bounty"
+      ]
+     }
+    ],
+    "adopted_precedents": [
+     {
+      "system": "GrapheneOS sandboxed Play + permission grants",
+      "what_it_reveals": "Shows RCS can work on a de-Googled base with the right permissions, guiding the microG approach",
+      "evidence_ids": [
+       "ev_carrier"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "actor_google",
+    "name": "Google",
+    "actor_class": "corporate",
+    "deduced_stake": "Keep RCS a Google Messages differentiator and control abuse on its proprietary Jibe network.",
+    "sources_searched": [
+     {
+      "tier": "event_signal",
+      "database": "Google IssueTracker 408010447",
+      "query": "Google position on third-party RCS backend access",
+      "searched_at": "2026-08-12",
+      "result_count": 1,
+      "selected_evidence_ids": [
+       "ev_nift4"
+      ],
+      "exclusion_notes": []
+     }
+    ],
+    "observed_commitments": [
+     {
+      "statement": "Google publicly declines to open its proprietary RCS backend to third-party clients",
+      "tier": "event_signal",
+      "lead_lag": "leading",
+      "dated_at": "2025",
+      "evidence_ids": [
+       "ev_nift4"
+      ]
+     }
+    ],
+    "inferred_concerns": [
+     {
+      "id": "c_google_abuse",
+      "statement": "Spam/abuse control on the proprietary network",
+      "inference_mode": "deduction",
+      "strength": "high",
+      "falsifier": "Google opens the backend with no abuse controls",
+      "evidence_ids": [
+       "ev_nift4"
+      ],
+      "frontier_finding_ids": []
+     },
+     {
+      "id": "c_google_control",
+      "statement": "Preserving Google Messages as the RCS gateway",
+      "inference_mode": "abduction",
+      "strength": "high",
+      "falsifier": "Google ships an open provisioning API",
+      "evidence_ids": [
+       "ev_nift4"
+      ],
+      "frontier_finding_ids": [
+       "f_apple_rcs"
+      ]
+     }
+    ],
+    "adopted_precedents": [
+     {
+      "system": "Closed Jibe backend",
+      "what_it_reveals": "Reveals Google treats provisioning tokens as an access-control lever, which a microG fix must satisfy rather than bypass",
+      "evidence_ids": [
+       "ev_nift4"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "actor_funder",
+    "name": "Bounty funder (via BountyHub)",
+    "actor_class": "capital",
+    "deduced_stake": "Get a real, device-tested microG RCS fix for recent Google Messages.",
+    "sources_searched": [
+     {
+      "tier": "capital_commitment",
+      "database": "GitHub issue #2994 / BountyHub",
+      "query": "RCS bounty amount, terms, prepayment",
+      "searched_at": "2026-08-12",
+      "result_count": 1,
+      "selected_evidence_ids": [
+       "ev_bounty"
+      ],
+      "exclusion_notes": []
+     }
+    ],
+    "observed_commitments": [
+     {
+      "statement": "A $14,999 bounty with $5000 paid in advance is committed to the fix",
+      "tier": "capital_commitment",
+      "lead_lag": "leading",
+      "dated_at": "2025-08",
+      "evidence_ids": [
+       "ev_bounty"
+      ]
+     }
+    ],
+    "inferred_concerns": [
+     {
+      "id": "c_fund_real",
+      "statement": "The solution must work on a real device with GMS core, not just compile",
+      "inference_mode": "deduction",
+      "strength": "high",
+      "falsifier": "The funder pays for an untested stub",
+      "evidence_ids": [
+       "ev_bounty"
+      ],
+      "frontier_finding_ids": [
+       "f_bounty"
+      ]
+     },
+     {
+      "id": "c_fund_recent",
+      "statement": "Recent Google Messages support (old-version-only earns half)",
+      "inference_mode": "deduction",
+      "strength": "medium",
+      "falsifier": "The funder pays full for an old-version-only fix",
+      "evidence_ids": [
+       "ev_bounty"
+      ],
+      "frontier_finding_ids": []
+     }
+    ],
+    "adopted_precedents": [
+     {
+      "system": "BountyHub prepaid escrow",
+      "what_it_reveals": "Signals durable, serious demand rather than a speculative bounty",
+      "evidence_ids": [
+       "ev_bounty"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "actor_gsma",
+    "name": "GSMA (RCS Universal Profile steward)",
+    "actor_class": "standards_body",
+    "deduced_stake": "Broad, interoperable RCS adoption under the Universal Profile.",
+    "sources_searched": [
+     {
+      "tier": "standards_and_prepublication",
+      "database": "GSMA RCC.14/TS43",
+      "query": "RCS Universal Profile client provisioning",
+      "searched_at": "2026-08-12",
+      "result_count": 1,
+      "selected_evidence_ids": [
+       "ev_rcc14"
+      ],
+      "exclusion_notes": []
+     }
+    ],
+    "observed_commitments": [
+     {
+      "statement": "GSMA publishes RCC.14/TS43 defining an open client-provisioning flow",
+      "tier": "standards_and_prepublication",
+      "lead_lag": "leading",
+      "dated_at": "2020-2025",
+      "evidence_ids": [
+       "ev_rcc14"
+      ]
+     }
+    ],
+    "inferred_concerns": [
+     {
+      "id": "c_gsma_interop",
+      "statement": "That Google's proprietary extensions fragment the open standard",
+      "inference_mode": "abduction",
+      "strength": "medium",
+      "falsifier": "Google's provisioning is shown to be pure RCC.14 with no extensions",
+      "evidence_ids": [
+       "ev_rcc14"
+      ],
+      "frontier_finding_ids": [
+       "f_standard"
+      ]
+     },
+     {
+      "id": "c_gsma_reach",
+      "statement": "That non-Google clients can reach RCS where standards allow",
+      "inference_mode": "deduction",
+      "strength": "medium",
+      "falsifier": "GSMA endorses Google-only access",
+      "evidence_ids": [
+       "ev_rcc14"
+      ],
+      "frontier_finding_ids": []
+     }
+    ],
+    "adopted_precedents": [
+     {
+      "system": "RCS Universal Profile",
+      "what_it_reveals": "Shows a standardized provisioning path exists that a microG client can, in principle, follow",
+      "evidence_ids": [
+       "ev_rcc14"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "recommended_phase": "INTEREST_DIG"
+}

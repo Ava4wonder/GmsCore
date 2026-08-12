@@ -1,0 +1,38 @@
+{
+ "summary": "Five candidate topics seeded from the surviving framing, the frontier gap, the matched hammers, and the live falsifier. Together they form a portfolio: a gate-zero experiment (empty-pia probe) that must run first, two implementation topics (Asterism CompositeToken handler; Constellation TS43 number-verification), a per-carrier success map, and an iid-format verification. Each names a kill criterion so a dead branch is dropped early.",
+ "add": {
+  "candidate_topics": [
+   {"title": "Gate-zero: empty-pia provisioning probe", "seed": "falsifier", "status": "proposed", "crowdedness": "low",
+    "nail_reference": "socratic_inquirie_e6973a9f1058",
+    "differentiator": "Settles the single make-or-break question before any handler is built: does the Google RCS ACS actually enforce a valid Play Integrity pia_token, or is it merely carried?",
+    "why_now": "The framing verdict made pia-enforcement the gating risk; recent field reports of registration without enforced integrity make an empty-pia test cheap and decisive.",
+    "kill_criterion": "The ACS rejects provisioning whenever pia is empty or DroidGuard-generated, across multiple carriers, proving an unforgeable attestation wall.",
+    "frontier_finding_ids": [], "hammer_reference": "cand_droidguard", "promoted_hypothesis_id": null},
+   {"title": "Implement Asterism getAsterismConsent (CompositeToken{iid,pia})", "seed": "hammer_match", "status": "proposed", "crowdedness": "low",
+    "nail_reference": "claim_fact_stub",
+    "differentiator": "Supplies the exact gmscore_instance_id_token Google Messages binds, assembled from microG's own Instance ID (iid) and DroidGuard (pia) rather than reinvented.",
+    "why_now": "The Asterism service is already declared in microG and its token structure is reverse-engineered; only the handler is missing.",
+    "kill_criterion": "microG's Instance ID or DroidGuard output is structurally unusable as the CompositeToken fields, or the ACS rejects it on origin grounds.",
+    "frontier_finding_ids": ["f_talent"], "hammer_reference": "cand_iid", "promoted_hypothesis_id": null},
+   {"title": "Implement Constellation number verification via AOSP TS43", "seed": "hammer_match", "status": "proposed", "crowdedness": "low",
+    "nail_reference": "claim_inf_hang",
+    "differentiator": "Transplants AOSP frameworks/libs/service_entitlement (TS43 EAP-AKA) to produce the as_temp_token, reusing a proven Android component instead of reverse-engineering Constellation from scratch.",
+    "why_now": "The number-verification step is the standardized TS43 flow, and an AOSP implementation already exists.",
+    "kill_criterion": "EAP-AKA here requires SIM secret keys microG cannot access, or Google demands a proprietary JWT path not derivable from TS43.",
+    "frontier_finding_ids": ["f_standard"], "hammer_reference": "cand_ts43", "promoted_hypothesis_id": null},
+   {"title": "Per-carrier RCS success map", "seed": "frontier_gap", "status": "proposed", "crowdedness": "medium",
+    "nail_reference": "socratic_inquirie_e6973a9f1058",
+    "differentiator": "Characterizes which carriers' ACS admit a correct microG implementation (Jibe-hosted vs self-hosted), turning 'RCS is broken' into a measured per-carrier pass rate.",
+    "why_now": "Field data already show carrier dependence (Fi passes, T-Mobile hangs); the bounty accepts per-carrier success.",
+    "kill_criterion": "No carrier admits a correct microG implementation, i.e. carrier is not the deciding variable.",
+    "frontier_finding_ids": ["f_bounty", "f_standard"], "hammer_reference": null, "promoted_hypothesis_id": null},
+   {"title": "Verify microG Instance ID matches the iid_token format", "seed": "surviving", "status": "proposed", "crowdedness": "low",
+    "nail_reference": "claim_fact_stub",
+    "differentiator": "Confirms the cheapest ingredient works before investing in the harder pieces: does the raw microG Instance ID satisfy the Asterism iid_token audience/scope?",
+    "why_now": "The Asterism handler depends on this; a mismatch would redirect effort to minting a proper iid.",
+    "kill_criterion": "The ACS rejects a raw microG Instance ID as the iid_token and no microG path can mint an acceptable one.",
+    "frontier_finding_ids": ["f_talent"], "hammer_reference": "cand_iid", "promoted_hypothesis_id": null}
+  ]
+ },
+ "recommended_phase": "CANDIDATE_TOPICS"
+}

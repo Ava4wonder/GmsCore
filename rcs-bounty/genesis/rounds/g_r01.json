@@ -1,0 +1,95 @@
+{
+  "summary": "Childlike interrogation before any research or design. The observable inventory is empty, so every question here rests on the project's own words, which I flag as the first obstacle. Two innocent framings compete. (A) The real want is to send rich messages (photos, typing dots, read receipts, group chats) to other people; one particular app made by a big company is the only door, and that door refuses to open on phones whose owner swapped out the company's background software for a stand-in. Is the goal the messages, or is it this one app? (B) The real want is that a person who removed a company's software can still use a public communication standard that the same company happens to guard the gate to; the frustration is really about who holds the gate, not about any single app. Both framings agree the first honest task is to look: nobody has yet written down what the app actually asks the background software for, at which exact moment it gives up, or what it shows when it succeeds elsewhere.",
+  "add": {
+    "socratic_inquiries": [
+      {
+        "apparent_problem": "A messaging app that many people rely on will not turn on its richer messaging feature on phones where the owner replaced the phone-maker's hidden background software with a community-made stand-in; it either says the feature is unavailable for this device or spins forever on a setup screen.",
+        "why_it_matters": "People who chose to remove the company's software still want to talk to friends and family the way everyone around them does, with pictures and read receipts, and not be pushed back to plain old text messages. When the app just spins on 'setting up,' the person cannot tell whether it is broken, forbidden, or simply slow, so they are stuck without even a reason.",
+        "assumed_path": "Add or fix the one missing piece inside the community stand-in software so that the app finishes its setup and the feature turns on.",
+        "path_is": "means",
+        "goal_regression": [
+          {"goal": "Make the app finish its setup screen instead of spinning forever", "why": "Because the spinning screen is the visible wall between the person and the feature", "path_is": "means"},
+          {"goal": "Turn on the richer messaging feature for this person", "why": "So they can send pictures, see typing and read receipts, and join group chats like the people they talk to", "path_is": "means"},
+          {"goal": "Let the person communicate the way their friends do", "why": "So choosing privacy-respecting software does not cut them off from ordinary social life", "path_is": "means"},
+          {"goal": "Keep the freedom to remove a company's software without losing everyday abilities", "why": "Because a choice that quietly strips away ordinary abilities is not really a free choice", "path_is": "end"}
+        ],
+        "regression_stopped_because": "Another why only yields 'because people should be free and included,' which restates the end without revealing anything new about this situation's shape.",
+        "other_ways": [
+          "Use a different messaging app that offers the same rich features without needing the company's background software",
+          "Convince the company to let any app use the feature directly, instead of only its own app",
+          "Persuade the phone carriers to offer the rich feature themselves so the app does not gate on the company",
+          "Give the app exactly what it looks for, even if that means imitating the company's background software very closely",
+          "Accept plain text messages and add richer sharing some other way, such as a separate photo-sharing habit"
+        ],
+        "parts": [
+          "A messaging app made by a large company",
+          "The company's hidden background software that the app leans on",
+          "A community-made stand-in that plays the role of that background software",
+          "The phone's owner, who removed the original and installed the stand-in",
+          "A setup step that must complete before the feature turns on",
+          "An unseen server somewhere that decides whether to allow this phone",
+          "The phone's carrier and its telephone number",
+          "The friends on the other end who already have the feature"
+        ],
+        "obstacles": [
+          "The observable inventory is empty: no one has yet recorded what the app asks the background software for, the exact moment it gives up, or what a successful setup looks like, so these questions rest on the project's own words rather than looked-at facts",
+          "The deciding step happens partly on a server we do not control and cannot see into",
+          "The stand-in software may be missing a piece, or may be present but answering wrongly, and from the outside these look the same",
+          "'Setting up forever' gives no error, so the point of failure is hidden",
+          "The company benefits from its own app being the only door, so it has little reason to make the door easy to open elsewhere"
+        ],
+        "success_criteria": [
+          "The setup screen reaches a finished state instead of spinning, on a phone with the stand-in software",
+          "A message with a picture actually leaves this phone and arrives at a friend as a rich message, not plain text",
+          "It keeps working on the app's recent versions, not only one frozen old version",
+          "It works without unlocking or rooting the phone",
+          "A person can tell, from a clear signal, whether the feature is on, off, or refused, rather than facing an endless spinner"
+        ]
+      },
+      {
+        "apparent_problem": "A public communication standard, meant as the shared successor to plain text messaging, is in practice reachable only through gates that one company controls, so a phone running community software cannot pass the gate even though the standard itself is meant to be open.",
+        "why_it_matters": "If the successor to plain text messaging can only be entered through one company's checkpoint, then everyone who does not use that company's full software is quietly pushed to a second-class channel, and the openness the standard promised is hollow. The person's real complaint may be less about one app and more about being refused at a gate that was never supposed to exist.",
+        "assumed_path": "Find the specific gate check that fails for community software and satisfy it, so the phone is admitted through the company's checkpoint.",
+        "path_is": "unclear",
+        "goal_regression": [
+          {"goal": "Pass the company's checkpoint from a phone running community software", "why": "Because that checkpoint is currently the only entrance to the standard for most people", "path_is": "means"},
+          {"goal": "Reach the shared communication standard at all", "why": "So the phone is not stuck on the old plain-text-only channel while everyone else moved on", "path_is": "means"},
+          {"goal": "Be an equal participant in everyday messaging", "why": "So privacy-minded users are not sorted into a lesser tier of communication", "path_is": "means"},
+          {"goal": "Keep an open standard actually open in practice, not only on paper", "why": "Because a standard that only one gatekeeper can admit you to is open in name only", "path_is": "end"}
+        ],
+        "regression_stopped_because": "Further whys collapse into 'because open standards should stay open,' a principle already reached, adding nothing new about this case.",
+        "other_ways": [
+          "Reach the standard through some entrance other than this company's checkpoint, if any other entrance exists",
+          "Get the carriers, who also run parts of the standard, to admit the phone directly",
+          "Pressure the standard's stewards to require open access as a condition of using their name",
+          "Prove the phone is trustworthy in a way the checkpoint accepts, without the company's full software",
+          "Route through a friend or bridge that is already admitted"
+        ],
+        "parts": [
+          "The public standard and the body that stewards it",
+          "One company that runs most of the entrances to it",
+          "Carriers who may or may not run their own entrances",
+          "A checkpoint that decides which phones are trustworthy",
+          "The community software trying to look trustworthy enough to pass",
+          "A phone number that must be proven to belong to this phone",
+          "Servers that answer only to the company"
+        ],
+        "obstacles": [
+          "The observable inventory is empty, so it is not yet recorded whether any entrance other than the company's exists for a given phone number",
+          "Whether the gate opens may depend on the carrier, not just the phone, and carriers differ",
+          "The checkpoint's exact test is not written down anywhere we can see; it lives on the company's servers",
+          "The company has stated it does not wish to open this entrance to others, so the gate may be intentionally shut",
+          "Looking trustworthy enough might require imitating the company's software, which raises questions of how faithfully and how durably that can be done"
+        ],
+        "success_criteria": [
+          "A phone running community software is admitted to the standard and can exchange rich messages with ordinary users",
+          "The admission does not depend on a frozen old app version",
+          "It is clear afterward which part granted admission — the company's checkpoint, the carrier, or something else — so the result can be explained and repeated",
+          "The path works on a locked, un-rooted phone",
+          "If admission is carrier-dependent, that dependence is named plainly rather than hidden"
+        ]
+      }
+    ]
+  },
+  "recommended_phase": "SOCRATIC_ELENCHUS"
+}

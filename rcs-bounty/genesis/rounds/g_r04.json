@@ -1,0 +1,621 @@
+{
+ "summary": "Scientific archaeology of why microG cannot complete Google Messages RCS setup. A source-triangulated causal account emerges from the upstream bounty thread (#2994), microG source at HEAD, GSMA RCC.14 as mapped by phhusson, and Google's own IssueTracker. Four historical decisions put GMS-produced tokens on the RCS provisioning path: (1) Google built a proprietary RCS backend (Jibe Cloud) and registers Google Messages users to it even without carrier RCS; (2) Google made provisioning depend on GMS-issued tokens -- a Constellation phone-verification temp token (RCC.14 EAP-AKA/TS43) and an Asterism CompositeToken{iid_token,pia_token} sent as the gmscore_instance_id_token header; (3) microG enumerated the CONSTELLATION(155), RCS(189), ASTERISM(199), SERVICE_ENTITLEMENT(359), PLAY_INTEGRITY(370) service IDs and registered their manifest actions but never implemented their API methods; (4) Google refused to open the proprietary backend to third parties. The decisive, testable finding: microG's binds for these services succeed but the provisioning calls return unimplemented stubs, so Google Messages hangs at the POST -- the infinite 'Setting up...'. An unresolved contradiction is preserved: the thread reports RCS registering without Device/Strong Integrity, yet the composite header still carries a pia_token (Play Integrity), so whether a VALID attestation is enforced is open and must be tested in Discovery.",
+ "add": {
+  "evidence": [
+   {
+    "id": "ev_gmsservice",
+    "description": "microG GmsService enum declares CONSTELLATION(155, 'com.google.android.gms.constellation.service.START'), RCS(189, 'com.google.android.gms.rcs.START'), ASTERISM(199, 'com.google.android.gms.asterism.service.START'), SERVICE_ENTITLEMENT(359), PLAY_INTEGRITY_API(370), PLAY_INTEGRITY_AUTOPROTECT(371).",
+    "evidence_type": "document",
+    "supports": [
+     "claim_fact_stub"
+    ],
+    "contradicts": [],
+    "quality": "high",
+    "independence": "independent",
+    "locator": "play-services-basement/src/main/java/org/microg/gms/common/GmsService.java lines 176,210,220,380,391,392 (HEAD, 2026-08-12)",
+    "source_kind": "code",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Read directly from the upstream repository via the GitHub contents API; unambiguous literal declarations.",
+    "limitations": [
+     "Enum presence proves the service ID is known, not that a handler is absent elsewhere; corroborated by a separate no-handler code search (ev_nohandler)."
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_manifest",
+    "description": "microG play-services-core AndroidManifest.xml registers intent-filter actions for asterism.service.START, constellation.service.START, and rcs.START, so binds to these actions resolve to a microG service.",
+    "evidence_type": "document",
+    "supports": [
+     "claim_fact_stub"
+    ],
+    "contradicts": [],
+    "quality": "high",
+    "independence": "independent",
+    "locator": "play-services-core/src/main/AndroidManifest.xml lines 1375,1401,1454 (HEAD, 2026-08-12)",
+    "source_kind": "code",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Read directly from upstream manifest; explains why the client bind succeeds rather than failing outright.",
+    "limitations": [
+     "Does not reveal what the bound service returns; only that the action is claimed."
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_nohandler",
+    "description": "Code search across microg/GmsCore for getAsterismConsent, RcsService, ConstellationService, IAsterism*, ts43, and service_entitlement handlers returned only the enum/manifest references and no implementing class.",
+    "evidence_type": "observation",
+    "supports": [
+     "claim_fact_stub",
+     "claim_inf_hang"
+    ],
+    "contradicts": [],
+    "quality": "medium",
+    "independence": "independent",
+    "locator": "GitHub code search repo:microg/GmsCore, queries run 2026-08-12",
+    "source_kind": "code",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Negative result across multiple symbol queries; consistent with the AIDL surfaces being unimplemented.",
+    "limitations": [
+     "GitHub code search can miss very new or non-indexed files; a definitive check requires a local clone (queued for Discovery)."
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_benwaffle",
+    "description": "Reverse-engineering testimony: Google Messages sends header gmscore_instance_id_token = base64url(CompositeToken{ iid_token(1), pia_token(2) }); the value is produced by com.google.android.gms.asterism.IAsterismApiService.getAsterismConsent; Samsung's RCS/IMS uses the same Play-Integrity-backed token.",
+    "evidence_type": "testimony",
+    "supports": [
+     "claim_inf_hang"
+    ],
+    "contradicts": [],
+    "quality": "medium",
+    "independence": "partially_independent",
+    "locator": "github.com/microg/GmsCore/issues/2994 comment by benwaffle, 2025-09-03",
+    "source_kind": "primary_contemporaneous",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Specific protobuf structure and API name; internally consistent and matches the Asterism service ID microG already lists.",
+    "limitations": [
+     "Single reverse-engineer; not independently reproduced in this campaign; token semantics (whether pia is enforced) not established."
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_phhusson",
+    "description": "Analysis by phhusson: Google Messages is both a standard RCS (GSMA RCC.14/Universal Profile) client and a client to Google's proprietary Jibe network; the Play Integrity gate applies on the proprietary network path, not the true-carrier-RCS path. Provisioning to the ACS uses three RCC.14 mechanisms: client_certificate_upload (2.12), client authenticity/app-attest (2.11), and EAP-AKA phone-number validation returning a temp JWT uploaded as as_temp_token (2.13, done by Google via GMS Constellation, RCC.14 C.3/D). Endpoint ts43.eas3.msg.t-mobile.com; AOSP already has the TS43 flow in frameworks/libs/service_entitlement.",
+    "evidence_type": "testimony",
+    "supports": [
+     "claim_inf_hang"
+    ],
+    "contradicts": [],
+    "quality": "high",
+    "independence": "partially_independent",
+    "locator": "github.com/microg/GmsCore/issues/2994 comments by phhusson, 2025-08-08",
+    "source_kind": "primary_contemporaneous",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Author is a recognized Android systems engineer (Treble); mapping aligns with named RCC.14 sections and a real AOSP library.",
+    "limitations": [
+     "iOS capture; the Google-specific ACS response codes were not fully shown; full RCC.14 text not retrieved locally."
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_nift4",
+    "description": "Testimony citing Google IssueTracker 408010447 comment 3: Google states it does not wish to open its proprietary RCS backend to third-party clients; registration to that backend requires a Firebase token, i.e. GMS integration.",
+    "evidence_type": "testimony",
+    "supports": [],
+    "contradicts": [],
+    "quality": "medium",
+    "independence": "partially_independent",
+    "locator": "github.com/microg/GmsCore/issues/2994 comment by nift4 (2025-08-08) citing issuetracker.google.com/issues/408010447#comment3",
+    "source_kind": "secondary",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Points to an official Google tracker entry; consistent with Google's control of the Jibe backend.",
+    "limitations": [
+     "The tracker comment was not retrieved directly in this pass; relies on nift4's quotation."
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_carrier",
+    "description": "Empirical testimony: on the latest pre-release microG, RCS setup completed for a Google Fi number but a T-Mobile number stayed stuck at 'Setting up', with no special steps beyond provisioning the SIM on a compatible device first.",
+    "evidence_type": "testimony",
+    "supports": [
+     "claim_spec_attest"
+    ],
+    "contradicts": [
+     "claim_inf_hang"
+    ],
+    "quality": "medium",
+    "independence": "independent",
+    "locator": "github.com/microg/GmsCore/issues/2994 comment by seachai, 2025-09-04",
+    "source_kind": "primary_contemporaneous",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Concrete per-carrier contrast on identical software; establishes carrier as an independent variable.",
+    "limitations": [
+     "Single user, non-instrumented; device (Huawei/HarmonyOS) is atypical."
+    ],
+    "status": "recorded"
+   }
+  ],
+  "decision_points": [
+   {
+    "id": "dp_jibe",
+    "decision": "Google built and operates a proprietary RCS backend (Jibe Cloud) and registers Google Messages users onto it directly over data (authenticated via SMS) even when the user's carrier runs no RCS server.",
+    "problem_being_solved": "RCS adoption was stalled by fragmented, slow carrier deployments; Google wanted a single, ubiquitous rich-messaging network under its control to compete with iMessage/WhatsApp.",
+    "selected_path": "Universal, Google-hosted RCS reachable from Google Messages on any carrier.",
+    "available_alternatives": [
+     "Wait for carriers to each deploy interoperable RCS servers",
+     "Ship only a pure standards client that connects to whatever carrier RCS exists",
+     "License a neutral third-party hub"
+    ],
+    "alternatives_provenance": [
+     {
+      "alternative": "Wait for carriers to each deploy interoperable RCS servers",
+      "provenance_status": "documented",
+      "evidence_ids": [
+       "ev_phhusson"
+      ]
+     },
+     {
+      "alternative": "Ship only a pure standards client connecting to whatever carrier RCS exists",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": []
+     },
+     {
+      "alternative": "License a neutral third-party interconnect hub",
+      "provenance_status": "documented",
+      "evidence_ids": [
+       "ev_nift4"
+      ]
+     }
+    ],
+    "constraints_at_the_time": "Carrier RCS rollout was years behind; GSMA Universal Profile existed but deployment was sparse; Google had acquired Jibe Mobile (2015).",
+    "assumptions_at_the_time": "That controlling the backend was necessary for ubiquity and spam control, and that most users would use Google Messages.",
+    "short_term_result": "RCS worked broadly on Google Messages regardless of carrier support.",
+    "long_term_consequences": "RCS in practice routes through Google for most non-carrier cases, making Google a gatekeeper and coupling RCS to GMS tokens.",
+    "supporting_evidence": [
+     "ev_phhusson",
+     "ev_nift4"
+    ],
+    "counter_evidence": [],
+    "uncertainties": [
+     "Exact share of traffic on proprietary vs true-carrier RCS",
+     "Whether the proprietary path always demands GMS tokens or only for some carriers"
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "dp_gmstoken",
+    "decision": "Google placed GMS-issued tokens on the RCS provisioning path: a Constellation phone-device-verification temp token (RCC.14 EAP-AKA/TS43 as_temp_token) and an Asterism CompositeToken{iid_token, pia_token} sent as the gmscore_instance_id_token provisioning header.",
+    "problem_being_solved": "Bind an RCS registration to a verified phone number and a Google-trusted app instance, for anti-abuse/anti-spam and identity, without relying on carrier IMS.",
+    "selected_path": "Delegate number verification and app-instance authenticity to Play Services APIs (Constellation, Asterism, Instance ID, Play Integrity).",
+    "available_alternatives": [
+     "Accept SIM/EAP-AKA proof performed by the OS telephony stack alone",
+     "Accept the carrier's own IMS entitlement",
+     "Use only the SMS OTP the app already performs"
+    ],
+    "alternatives_provenance": [
+     {
+      "alternative": "Accept SIM/EAP-AKA proof performed by the OS telephony stack alone",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": [
+       "ev_phhusson"
+      ]
+     },
+     {
+      "alternative": "Accept the carrier's own IMS entitlement",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": []
+     },
+     {
+      "alternative": "Rely only on the SMS OTP the app already performs",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": []
+     }
+    ],
+    "constraints_at_the_time": "GSMA RCC.14 offered client-authenticity and EAP-AKA hooks; Google already shipped Instance ID and Play Integrity in GMS.",
+    "assumptions_at_the_time": "That routing verification through GMS was acceptable because Google Messages runs on GMS devices.",
+    "short_term_result": "Provisioning succeeds on stock GMS devices where these tokens are available.",
+    "long_term_consequences": "RCS provisioning became structurally dependent on Play Services, excluding microG/de-Googled devices that lack these token producers.",
+    "supporting_evidence": [
+     "ev_phhusson",
+     "ev_benwaffle"
+    ],
+    "counter_evidence": [
+     "ev_carrier"
+    ],
+    "uncertainties": [
+     "Whether pia_token must be a valid Play Integrity attestation or can be empty/dummy",
+     "Whether the Constellation temp token requires SIM EAP-AKA keys or a Google-issued JWT path"
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "dp_microg_stub",
+    "decision": "microG enumerated the Constellation/RCS/Asterism/ServiceEntitlement/PlayIntegrity GMS service IDs and registered their manifest actions, but did not implement the API methods those services expose.",
+    "problem_being_solved": "microG maps the full GMS service-ID space so clients can bind; but implementation is prioritized by observed demand and available reverse-engineering.",
+    "selected_path": "Declare the service surface; leave RCS-provisioning methods unimplemented (effectively stubs).",
+    "available_alternatives": [
+     "Implement the RCS provisioning APIs from a reverse-engineered spec",
+     "Omit the service IDs entirely so binds fail fast with a clear error",
+     "Proxy to a real RCS provisioning implementation"
+    ],
+    "alternatives_provenance": [
+     {
+      "alternative": "Implement the RCS provisioning APIs from a reverse-engineered spec",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": [
+       "ev_gmsservice"
+      ]
+     },
+     {
+      "alternative": "Omit the service IDs so binds fail fast with a clear error",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": [
+       "ev_manifest"
+      ]
+     },
+     {
+      "alternative": "Proxy to a real RCS provisioning implementation",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": []
+     }
+    ],
+    "constraints_at_the_time": "RCS historically appeared to require SafetyNet/attestation, so the payoff looked low; the provisioning surface was undocumented and only recently reverse-engineered.",
+    "assumptions_at_the_time": "That RCS could not work without attestation microG could not provide, making implementation not worthwhile.",
+    "short_term_result": "Binds succeed but provisioning calls return nothing usable; Google Messages waits indefinitely.",
+    "long_term_consequences": "The user-visible infinite 'Setting up...'; the bounty exists precisely to close this implementation gap.",
+    "supporting_evidence": [
+     "ev_gmsservice",
+     "ev_manifest",
+     "ev_nohandler"
+    ],
+    "counter_evidence": [],
+    "uncertainties": [
+     "Whether a bound-but-unimplemented service returns an error or simply never calls back (the difference between the two failure texts)",
+     "Whether some handlers exist in a module not surfaced by code search"
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "dp_closed",
+    "decision": "Google declined to open its proprietary RCS backend or provisioning API to third-party clients.",
+    "problem_being_solved": "Protect Google's control, spam posture, and product differentiation of the proprietary RCS network.",
+    "selected_path": "Keep the proprietary backend closed; only Google Messages (and aligned partners like Apple on true-carrier RCS) may register to it.",
+    "available_alternatives": [
+     "Publish an open provisioning API",
+     "Offer a certification program for third-party clients"
+    ],
+    "alternatives_provenance": [
+     {
+      "alternative": "Publish an open provisioning API",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": [
+       "ev_nift4"
+      ]
+     },
+     {
+      "alternative": "Offer a certification program for third-party clients",
+      "provenance_status": "inferred_counterfactual",
+      "evidence_ids": []
+     }
+    ],
+    "constraints_at_the_time": "No regulatory requirement to open; commercial incentive to keep RCS as a Google Messages differentiator.",
+    "assumptions_at_the_time": "That third-party access would raise abuse and support costs with little upside for Google.",
+    "short_term_result": "Third-party standards clients cannot reach the proprietary network; Google Messages remains the only door.",
+    "long_term_consequences": "The only feasible path for de-Googled users is to make Google Messages itself work under microG, which is exactly the bounty's framing.",
+    "supporting_evidence": [
+     "ev_nift4"
+    ],
+    "counter_evidence": [],
+    "uncertainties": [
+     "Whether true-carrier-RCS numbers could be reached by an open client, bypassing the proprietary gate for some users"
+    ],
+    "status": "recorded"
+   }
+  ],
+  "causal_hypotheses": [
+   {
+    "id": "ch_lockin",
+    "explanation": "RCS provisioning depends on GMS tokens because Google deliberately coupled its proprietary RCS network to Play Services identity/anti-abuse primitives.",
+    "mechanism": "Jibe registration requires a verified-number temp token (Constellation) and an app-instance authenticity token (Asterism CompositeToken{iid,pia}); both are only emitted by GMS, so a device without GMS cannot present them.",
+    "supporting_evidence": [
+     "ev_phhusson",
+     "ev_benwaffle",
+     "ev_nift4"
+    ],
+    "rival_explanations": [
+     "The GMS dependence is incidental legacy plumbing (connectRcs/sendRcsMessage etc. may be vestigial) rather than a deliberate gate",
+     "The block is really carrier IMS entitlement, not GMS"
+    ],
+    "counter_evidence": [
+     "ev_carrier"
+    ],
+    "falsifiers": [
+     "A microG device completes RCS provisioning with an empty/dummy Asterism token and no Constellation call",
+     "Traffic capture shows the ACS never checks the gmscore_instance_id_token"
+    ],
+    "uncertainties": [
+     "Relative weight of Constellation vs Asterism in the gate",
+     "Per-carrier variation in enforcement"
+    ],
+    "confidence": 0.7,
+    "target_decision_ids": [
+     "dp_jibe",
+     "dp_gmstoken",
+     "dp_closed"
+    ],
+    "status": "open"
+   },
+   {
+    "id": "ch_microg_priority",
+    "explanation": "microG left the RCS/Constellation/Asterism services as stubs because implementation looked low-value under the prior assumption that RCS required attestation microG could not supply, and because the provisioning surface was undocumented until recently.",
+    "mechanism": "microG's service map is generated broadly, but handlers are written on demand; RCS lacked both a documented surface and an apparent attestation workaround, so it stayed unimplemented while binds still resolved via the manifest.",
+    "supporting_evidence": [
+     "ev_gmsservice",
+     "ev_manifest",
+     "ev_nohandler"
+    ],
+    "rival_explanations": [
+     "Handlers exist but in a module not indexed by code search",
+     "microG intentionally omitted RCS for legal/abuse reasons"
+    ],
+    "counter_evidence": [],
+    "falsifiers": [
+     "A Constellation/Asterism handler class is found in the microG tree",
+     "Maintainers state RCS was deliberately excluded on policy grounds"
+    ],
+    "uncertainties": [
+     "Exact AIDL method signatures Google Messages binds",
+     "Whether microG's existing Instance ID and DroidGuard can supply iid/pia"
+    ],
+    "confidence": 0.62,
+    "target_decision_ids": [
+     "dp_microg_stub"
+    ],
+    "status": "open"
+   }
+  ],
+  "claims": [
+   {
+    "id": "claim_fact_stub",
+    "statement": "microG declares the CONSTELLATION(155), RCS(189), ASTERISM(199), SERVICE_ENTITLEMENT(359) and PLAY_INTEGRITY(370) GMS service IDs and registers their manifest actions, but ships no class implementing getAsterismConsent, the Constellation phone-verification API, or an RCS provisioning service.",
+    "claim_type": "fact",
+    "confidence": 0.85,
+    "supporting_evidence": [
+     "ev_gmsservice",
+     "ev_manifest",
+     "ev_nohandler"
+    ],
+    "counter_evidence": [],
+    "assumptions": [],
+    "falsifiers": [
+     "A handler class for these services is found in the microG source"
+    ],
+    "status": "accepted_provisionally"
+   },
+   {
+    "id": "claim_inf_hang",
+    "statement": "The infinite 'Setting up...' arises because Google Messages binds microG's Constellation/Asterism services to obtain the phone-verification temp token and the gmscore_instance_id_token, and microG's unimplemented handlers never return a usable value, so the RCS provisioning POST cannot complete.",
+    "claim_type": "inference",
+    "confidence": 0.6,
+    "supporting_evidence": [
+     "ev_benwaffle",
+     "ev_phhusson",
+     "ev_nohandler"
+    ],
+    "counter_evidence": [
+     "ev_carrier"
+    ],
+    "assumptions": [],
+    "falsifiers": [
+     "A traffic capture shows provisioning fails before any GMS bind",
+     "Setup completes on microG with the GMS services still stubbed"
+    ],
+    "status": "open"
+   },
+   {
+    "id": "claim_spec_attest",
+    "statement": "A valid device attestation (Play Integrity) is probably NOT strictly required for current Google Messages RCS registration, so microG may be able to supply an empty or dummy pia_token as long as the number-verification and instance-id pieces are real.",
+    "claim_type": "speculation",
+    "confidence": 0.45,
+    "supporting_evidence": [
+     "ev_carrier"
+    ],
+    "counter_evidence": [
+     "ev_benwaffle"
+    ],
+    "assumptions": [],
+    "falsifiers": [
+     "ACS rejects provisioning when pia_token is empty or DroidGuard-forged"
+    ],
+    "status": "requires_evidence"
+   }
+  ],
+  "contradictions": [
+   {
+    "id": "contra_attest",
+    "statement": "Whether a valid Play Integrity attestation is required for Google Messages RCS is unresolved.",
+    "source_a": "ev_carrier",
+    "source_b": "ev_benwaffle",
+    "interpretation": "The pia_token may be present-but-not-enforced, or enforced only on certain carriers/app versions.",
+    "implications": "If unenforced, microG can send an empty/dummy pia and focus on Constellation number verification; if enforced, DroidGuard/Play Integrity must produce a passing token.",
+    "resolution_status": "open",
+    "status": "open"
+   }
+  ],
+  "archaeology_searches": [
+   {
+    "id": "arch_rcs_gap",
+    "research_question": "Why can microG not complete Google Messages RCS provisioning: what historical decisions placed GMS-produced tokens on the RCS registration path, and is the microG blocker a missing implementation rather than an unbreakable attestation wall?",
+    "scope": {
+     "time_boundary": "2015 (Google acquires Jibe) to 2026-08",
+     "system_boundary": "Google Messages RCS provisioning path; GMS Constellation/Asterism/ServiceEntitlement/PlayIntegrity APIs; microG GmsCore service map and manifest; GSMA RCC.14 client provisioning."
+    },
+    "seed_queries": [
+     "microG Google Messages RCS 'aren't available for this device' fix",
+     "Google Messages RCS provisioning GMS Constellation Asterism token",
+     "RCC.14 client authenticity EAP-AKA as_temp_token TS43 service entitlement",
+     "microg GmsCore CONSTELLATION ASTERISM RCS service handler implementation",
+     "Jibe RCS registration without device attestation Play Integrity"
+    ],
+    "sources_searched": [
+     {
+      "database": "GitHub Issues (microg/GmsCore)",
+      "query": "issue 2994 [BOUNTY] RCS Support full comment thread",
+      "searched_at": "2026-08-12",
+      "result_count": 1,
+      "selected_sources": [
+       "issue #2994 body + ~40 comments (phhusson, nift4, benwaffle, unpluggederan, seachai, BurhanBudak)"
+      ],
+      "exclusion_notes": [
+       "bounty-amount chatter",
+       "AI-PR self-promotion without device tests"
+      ]
+     },
+     {
+      "database": "GitHub code search (microg/GmsCore)",
+      "query": "Asterism Constellation getAsterismConsent RcsService service_entitlement ts43",
+      "searched_at": "2026-08-12",
+      "result_count": 3,
+      "selected_sources": [
+       "play-services-basement GmsService.java",
+       "play-services-core AndroidManifest.xml"
+      ],
+      "exclusion_notes": [
+       "localization strings values-*/strings.xml"
+      ]
+     },
+     {
+      "database": "Google IssueTracker",
+      "query": "408010447 RCS third-party client access (via nift4 citation)",
+      "searched_at": "2026-08-12",
+      "result_count": 1,
+      "selected_sources": [
+       "issuetracker 408010447 comment 3"
+      ],
+      "exclusion_notes": []
+     },
+     {
+      "database": "GSMA RCC.14 (via phhusson mapping)",
+      "query": "RCC.14 sections 2.11 2.12 2.13 C.3 D client provisioning EAP-AKA",
+      "searched_at": "2026-08-12",
+      "result_count": 1,
+      "selected_sources": [
+       "phhusson's iOS-to-RCC.14 mapping in issue #2994"
+      ],
+      "exclusion_notes": [
+       "full RCC.14 PDF not retrieved locally"
+      ]
+     }
+    ],
+    "source_waivers": {
+     "openalex": "Scholarly-paper index; a proprietary messaging-protocol reverse-engineering and implementation-gap question is not covered by academic literature. Authoritative sources are the upstream issue tracker, source code, and GSMA/Google specs.",
+     "arxiv": "Preprint server for research papers; no coverage of Jibe/GMS RCS provisioning internals. Waived as inapplicable.",
+     "semantic scholar": "Academic citation graph; irrelevant to a closed-protocol engineering artifact. Waived as inapplicable."
+    },
+    "inclusion_criteria": [
+     "primary reverse-engineering of actual provisioning traffic",
+     "microG source at repository HEAD",
+     "statements by recognized systems engineers or microG maintainers",
+     "named GSMA/Google spec references"
+    ],
+    "exclusion_criteria": [
+     "AI-generated PRs or guides with no device test",
+     "speculation conflating carrier IMS/VoLTE with Jibe",
+     "generic RCS-outage forum threads on stock devices"
+    ],
+    "recursive_trails": [
+     {
+      "seed_source": "issue #2994 benwaffle comment",
+      "mode": "adjacent_system",
+      "target": "Samsung RCS/IMS use of com.google.android.gms.asterism.IAsterismApiService and the same CompositeToken header",
+      "outcome": "Confirmed the gmscore_instance_id_token = base64(CompositeToken{iid_token,pia_token}) shape is used across clients, pinning the Asterism dependency.",
+      "depth": 1
+     },
+     {
+      "seed_source": "issue #2994 phhusson comment",
+      "mode": "backward_citation",
+      "target": "GSMA RCC.14 sections 2.11/2.12/2.13/C.3/D and AOSP frameworks/libs/service_entitlement",
+      "outcome": "Mapped Google's provisioning steps to the standard RCC.14 flow and identified an existing AOSP TS43 implementation reusable as reference.",
+      "depth": 2
+     },
+     {
+      "seed_source": "microG GmsService.java + manifest",
+      "mode": "capability_transfer",
+      "target": "microG's existing Instance ID (FCM) and DroidGuard/Play Integrity building blocks",
+      "outcome": "Established that microG likely already has iid_token and a partial pia_token source; the gap is the Asterism/Constellation glue that assembles and returns them.",
+      "depth": 1
+     }
+    ],
+    "contradiction_queries": [
+     "Is device attestation (Play Integrity) actually still enforced for Google Messages RCS, contradicting the 'no attestation needed' reports?",
+     "Do any microG users get RCS with the Constellation/Asterism services still stubbed, which would falsify the missing-implementation hypothesis?"
+    ],
+    "saturation_assessment": "The upstream thread, microG source, and RCC.14 mapping triangulate on a single mechanism (missing GMS provisioning glue with an open attestation-enforcement question). Comments after 2025-09 repeat carrier-dependence rather than adding mechanism. Marginal return is low.",
+    "stopping_reason": "A coherent, multiply-sourced causal account with a concrete, testable microG gap was reached; the residual unknowns (exact AIDL surface, pia enforcement, per-carrier behavior) are execution questions for Discovery, not archival ones.",
+    "limitations": [
+     "No live device to capture the provisioning POST/403",
+     "Full GSMA RCC.14 text not retrieved locally",
+     "GrapheneOS forum thread (d/1353) failed to load (JS-only); its exact permission steps remain unverified",
+     "GitHub code search may miss newly added or unindexed files"
+    ],
+    "status": "completed"
+   }
+  ],
+  "observables": [
+   {
+    "statement": "microG's GMS service map assigns numeric service IDs 155, 189, 199, 359, 370 to the constellation, rcs, asterism, service_entitlement, and play_integrity services respectively.",
+    "how_observed": "Read play-services-basement/.../GmsService.java at repository HEAD."
+   },
+   {
+    "statement": "During RCS provisioning Google Messages includes an HTTP header named gmscore_instance_id_token whose value decodes to a two-field protobuf (iid_token, pia_token).",
+    "how_observed": "Public reverse-engineering testimony (benwaffle) on microG issue #2994."
+   },
+   {
+    "statement": "AOSP contains a library frameworks/libs/service_entitlement that implements the TS43 service-entitlement (EAP-AKA) flow.",
+    "how_observed": "Referenced from Android source (source.android.com/docs/core/connect/ims-service-entitlement) via phhusson on issue #2994."
+   }
+  ]
+ },
+ "actions": [
+  {
+   "action_type": "web_search",
+   "description": "Searched the web and GitHub for the microG Google Messages RCS failure and its bounty.",
+   "status": "completed",
+   "artifacts": [
+    "microg/GmsCore#2994"
+   ],
+   "result": "Located the open $14,999 bounty issue #2994 and its ~40-comment technical thread; identified phhusson, nift4, benwaffle as primary technical contributors."
+  },
+  {
+   "action_type": "document_read",
+   "description": "Read microG GmsService.java and AndroidManifest.xml at HEAD via the GitHub contents API.",
+   "status": "completed",
+   "artifacts": [
+    "play-services-basement/.../GmsService.java",
+    "play-services-core/AndroidManifest.xml"
+   ],
+   "result": "Found CONSTELLATION(155), RCS(189), ASTERISM(199), SERVICE_ENTITLEMENT(359), PLAY_INTEGRITY(370) declared and their manifest actions registered."
+  },
+  {
+   "action_type": "tool",
+   "description": "Ran GitHub code search across microg/GmsCore for RCS/Constellation/Asterism handler symbols.",
+   "status": "completed",
+   "artifacts": [
+    "gh search code repo:microg/GmsCore"
+   ],
+   "result": "No implementing classes for getAsterismConsent, RcsService, or ConstellationService were found -- only the enum/manifest references, indicating unimplemented stubs."
+  },
+  {
+   "action_type": "document_read",
+   "description": "Extracted phhusson's RCC.14 provisioning mapping and benwaffle's Asterism token structure from the issue thread.",
+   "status": "completed",
+   "artifacts": [
+    "issue #2994 comments"
+   ],
+   "result": "Recorded the three RCC.14 provisioning mechanisms, the ts43 endpoint, the AOSP service_entitlement reference, and the CompositeToken header composition."
+  }
+ ],
+ "recommended_phase": "ARCHAEOLOGY"
+}

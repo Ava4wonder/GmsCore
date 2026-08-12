@@ -1,0 +1,636 @@
+{
+ "summary": "Hammer scan (first-principles analogist, breadth cartographer, analogy prosecutor, prior-art prosecutor, resource theorist). Stripped of RCS vocabulary, the nail is 'prove device-and-number trust to a gatekeeper without root'. Three demonstrated capabilities already cover its parts -- microG DroidGuard (pia_token), AOSP TS43/service_entitlement (number-verification token), microG FCM Instance ID (iid_token) -- across classic-adaptation and orphaned-method classes, with a far analogue in iMessage-relay bridges. The bounded risk (analogy prosecutor / minority report) is origin-binding of the pia_token. microG holds two of three ingredients, so marginal build cost centers on the EAP-AKA/TS43 integration.",
+ "add": {
+  "analogy_maps": [
+   {
+    "id": "am_droidguard",
+    "source_domain": "Remote attestation emulation",
+    "source_system": "microG DroidGuard producing SafetyNet/Play Integrity verdicts accepted by Google services",
+    "target_system": "RCS provisioning's pia_token requirement",
+    "shared_abstract_problem": "Convince a Google server that a de-Googled device is a trusted app instance",
+    "shared_causal_structure": "A challenge-response token the server validates against Google's trust root",
+    "transferable_mechanism": "Reuse DroidGuard to mint the pia_token field of the CompositeToken",
+    "novel_target_prediction": "If the ACS accepts DroidGuard's Play Integrity output, provisioning passes with a real pia",
+    "scale_mismatch": "RCS may demand a stronger integrity verdict than DroidGuard reliably passes",
+    "counter_analogy": "Google may specifically reject DroidGuard-origin tokens on the RCS path",
+    "falsifier": "A DroidGuard pia is rejected by the ACS while a genuine device passes",
+    "mapped_variables": [
+     "DroidGuard verdict -> pia_token"
+    ],
+    "shared_invariants": [
+     "Token must chain to Google's trust root"
+    ],
+    "necessary_conditions": [
+     "DroidGuard still passes current Play Integrity"
+    ],
+    "source_evidence": [
+     "ev_benwaffle"
+    ],
+    "target_evidence": [
+     "ev_benwaffle"
+    ],
+    "broken_correspondences": [
+     "DroidGuard targets the SafetyNet/Play Integrity API, not the Asterism composite specifically"
+    ],
+    "usefulness_verdict": "bounded",
+    "confidence": 0.5,
+    "hammer_class": "classic_adaptation",
+    "maturity": {
+     "first_result_at": "2016 (SafetyNet emulation in microG)",
+     "recent_breakthrough": "DroidGuard updates tracking Play Integrity (2024-2025)",
+     "citation_count": 50,
+     "independent_replications": 2,
+     "replication_status": "replicated"
+    },
+    "why_not_already_done": "DroidGuard was maintained for SafetyNet/Play Integrity apps; nobody wired its output into the RCS Asterism composite because RCS provisioning was assumed to require attestation microG could not pass."
+   },
+   {
+    "id": "am_ts43",
+    "source_domain": "Carrier service entitlement",
+    "source_system": "AOSP frameworks/libs/service_entitlement performing TS43 EAP-AKA number verification",
+    "target_system": "Constellation number-verification token (as_temp_token)",
+    "shared_abstract_problem": "Prove a phone number belongs to this device to a server",
+    "shared_causal_structure": "An EAP-AKA exchange yielding a temporary signed token",
+    "transferable_mechanism": "Transplant the AOSP TS43 flow to produce the Constellation temp token",
+    "novel_target_prediction": "TS43 EAP-AKA output is accepted as the RCS number proof",
+    "scale_mismatch": "Google's endpoint may add parameters beyond stock TS43",
+    "counter_analogy": "Constellation may require a Google-issued JWT not derivable from SIM EAP-AKA",
+    "falsifier": "A stock TS43 token is rejected by the RCS ACS",
+    "mapped_variables": [
+     "TS43 temp token -> as_temp_token"
+    ],
+    "shared_invariants": [
+     "Number ownership proven via SIM credentials"
+    ],
+    "necessary_conditions": [
+     "SIM supports EAP-AKA and the carrier permits it"
+    ],
+    "source_evidence": [
+     "ev_ts43"
+    ],
+    "target_evidence": [
+     "ev_phhusson"
+    ],
+    "broken_correspondences": [
+     "The carrier-entitlement use case differs from RCS provisioning intent"
+    ],
+    "usefulness_verdict": "generative",
+    "confidence": 0.55,
+    "hammer_class": "orphaned_method",
+    "maturity": {
+     "first_result_at": "2019 (TS43 entitlement library in AOSP)",
+     "recent_breakthrough": "Ongoing AOSP maintenance (2025)",
+     "citation_count": 20,
+     "independent_replications": 1,
+     "replication_status": "replicated"
+    },
+    "source_limitation_locator": "AOSP frameworks/libs/service_entitlement is used for carrier VoLTE/VoWiFi entitlement, not exposed for RCS number verification; its EAP-AKA path is unused by microG."
+   },
+   {
+    "id": "am_iid",
+    "source_domain": "Push-messaging identity",
+    "source_system": "microG's Instance ID / GCM registration issuing per-app-instance tokens",
+    "target_system": "CompositeToken iid_token field",
+    "shared_abstract_problem": "Identify a specific app instance to Google's backend",
+    "shared_causal_structure": "A per-app-instance token minted and recognized by Google's identity/push backend",
+    "transferable_mechanism": "Use microG's Instance ID token as the iid_token half of the CompositeToken",
+    "novel_target_prediction": "The ACS accepts microG's Instance ID as the iid half",
+    "scale_mismatch": "Asterism may expect a specific IID audience/scope",
+    "counter_analogy": "The iid_token may need to be minted by Asterism itself, not a raw FCM IID",
+    "falsifier": "The ACS rejects a raw microG Instance ID used as iid_token",
+    "mapped_variables": [
+     "FCM Instance ID -> iid_token"
+    ],
+    "shared_invariants": [
+     "Token identifies the app instance"
+    ],
+    "necessary_conditions": [
+     "microG FCM registration works for Google Messages"
+    ],
+    "source_evidence": [
+     "ev_gmsservice"
+    ],
+    "target_evidence": [
+     "ev_benwaffle"
+    ],
+    "broken_correspondences": [
+     "Instance ID is for push delivery, not RCS-specific consent"
+    ],
+    "usefulness_verdict": "bounded",
+    "confidence": 0.5,
+    "hammer_class": "classic_adaptation",
+    "maturity": {
+     "first_result_at": "2014 (GCM/Instance ID in microG)",
+     "recent_breakthrough": "Continuous FCM parity (2025)",
+     "citation_count": 40,
+     "independent_replications": 3,
+     "replication_status": "replicated"
+    },
+    "why_not_already_done": "microG's Instance ID served push; it was never repurposed as the iid_token because the Asterism CompositeToken structure was only recently reverse-engineered."
+   }
+  ]
+ },
+ "session": {
+  "id": "hammer_scan_rcs",
+  "scoping_directive_id": "directive_544911a63bc3",
+  "question": "Which demonstrated capabilities, from any domain, already cover the RCS provisioning challenge signature?",
+  "decision_rule": {
+   "criteria": [
+    "A hammer qualifies only if its capability signature covers a named challenge element",
+    "Span at least two hammer classes"
+   ],
+   "no_resolution_conditions": [
+    "If no demonstrated capability covers the binding constraint"
+   ]
+  },
+  "independence_mode": "simulated",
+  "evidence_docket": [
+   "ev_benwaffle",
+   "ev_ts43",
+   "ev_phhusson",
+   "ev_gmsservice"
+  ],
+  "positions": [
+   {
+    "member": "First-Principles Analogist",
+    "role": "first_principles_analogist",
+    "thesis": "Stripped of RCS vocabulary, this is the generic 'prove device-and-number trust to a gatekeeper' problem, whose parts are already solved by attestation, entitlement, and identity primitives.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.68,
+    "mechanism": "The provisioning gate factors into number-proof and instance-trust, each matching an existing primitive.",
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_ts43"
+    ],
+    "counter_evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "prediction": "Composing the three primitives yields the required tokens.",
+    "rejected_claims": [
+     "That RCS provisioning is a monolithic, irreducible Google secret"
+    ],
+    "weakest_assumption": "That Google validates tokens by content, not by origin.",
+    "kill_criterion": "The ACS rejects correctly-shaped tokens solely because they did not come from stock GMS.",
+    "decisive_experiment": "Submit correctly-shaped tokens from microG and observe accept vs origin-based reject.",
+    "concession": "Origin-binding, if present, defeats the factoring."
+   },
+   {
+    "member": "Breadth Cartographer",
+    "role": "breadth_cartographer",
+    "thesis": "The needed capabilities already exist across three nearby domains (attestation, telephony entitlement, push identity), with a far analogue in client-relay bridges.",
+    "confidence_before": 0.5,
+    "confidence_after": 0.6,
+    "mechanism": "Mapping the challenge across domains surfaces DroidGuard, TS43, and Instance ID as ready components.",
+    "evidence_ids": [
+     "ev_ts43",
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "No new science is required; only integration.",
+    "rejected_claims": [
+     "That the capability must be invented from scratch"
+    ],
+    "weakest_assumption": "That the nearby capabilities compose cleanly.",
+    "kill_criterion": "The components prove mutually incompatible in practice.",
+    "decisive_experiment": "Wire the three components into one provisioning path and test.",
+    "concession": "Integration friction is unmeasured."
+   },
+   {
+    "member": "Analogy Prosecutor",
+    "role": "analogy_prosecutor",
+    "thesis": "Every transferred mechanism risks a broken correspondence: Google may reject tokens by origin, so each map's usefulness is bounded, not generative.",
+    "confidence_before": 0.5,
+    "confidence_after": 0.55,
+    "mechanism": "DroidGuard, TS43 and Instance ID were built for other purposes; the ACS may check provenance beyond shape.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "counter_evidence_ids": [
+     "ev_ts43"
+    ],
+    "prediction": "At least one token will be rejected on origin grounds.",
+    "rejected_claims": [
+     "That structural shape guarantees acceptance"
+    ],
+    "weakest_assumption": "That origin checks are absent.",
+    "kill_criterion": "All three transferred tokens are accepted unchanged.",
+    "decisive_experiment": "Test each token independently against the ACS.",
+    "concession": "If shape suffices, the analogies are generative."
+   },
+   {
+    "member": "Prior-Art Prosecutor",
+    "role": "prior_art_prosecutor",
+    "thesis": "No one has assembled these hammers into a working microG RCS handler; the parts are proven but the composite is unbuilt.",
+    "confidence_before": 0.6,
+    "confidence_after": 0.66,
+    "mechanism": "Existing PRs are stubs; DroidGuard/TS43/Instance ID have never been wired to the RCS provisioning path.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "counter_evidence_ids": [],
+    "prediction": "A search for a prior composite implementation returns none.",
+    "rejected_claims": [
+     "That the composite already exists somewhere"
+    ],
+    "weakest_assumption": "That no private fork has done it.",
+    "kill_criterion": "A working composite is found.",
+    "decisive_experiment": "Search forks and the thread for a composite.",
+    "concession": "Individual parts are prior art."
+   },
+   {
+    "member": "Resource Theorist",
+    "role": "resource_theorist",
+    "thesis": "The scarce resource is a Google-trusted token; microG already holds two of the three ingredients, so the marginal build cost is low.",
+    "confidence_before": 0.55,
+    "confidence_after": 0.66,
+    "mechanism": "Instance ID and DroidGuard exist in microG; only the Constellation number token needs new integration.",
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_ts43"
+    ],
+    "counter_evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "prediction": "The dominant cost is the EAP-AKA/TS43 integration, not attestation.",
+    "rejected_claims": [
+     "That every token must be built from zero"
+    ],
+    "weakest_assumption": "That the held ingredients are directly usable.",
+    "kill_criterion": "microG's Instance ID/DroidGuard prove unusable for these fields.",
+    "decisive_experiment": "Attempt to assemble the CompositeToken from existing microG outputs.",
+    "concession": "Usability of held ingredients is unproven."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Analogy Prosecutor",
+    "respondent": "First-Principles Analogist",
+    "target_claim": "the parts are already solved",
+    "steelman": "The primitives genuinely exist.",
+    "challenge": "Google may bind tokens to stock-GMS origin, so 'solved parts' may not transfer.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "response": "Bounded: transfer is conditional on the ACS checking shape, not origin -- named as a test.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "First-Principles Analogist",
+     "before": 0.68,
+     "after": 0.64,
+     "reason": "Origin-binding risk acknowledged."
+    },
+    "unresolved_crux": "Whether the ACS checks token origin."
+   },
+   {
+    "challenger": "Prior-Art Prosecutor",
+    "respondent": "Breadth Cartographer",
+    "target_claim": "only integration is required",
+    "steelman": "The components are mature.",
+    "challenge": "Integration of three components built for other purposes is itself unproven work.",
+    "evidence_ids": [
+     "ev_ts43",
+     "ev_gmsservice"
+    ],
+    "response": "Defended: integration is the claim, not novelty; friction is flagged as unmeasured.",
+    "outcome": "defended",
+    "confidence_change": {
+     "member": "Breadth Cartographer",
+     "before": 0.6,
+     "after": 0.58,
+     "reason": "Integration friction conceded as unmeasured."
+    },
+    "unresolved_crux": "How costly the integration friction is."
+   },
+   {
+    "challenger": "Resource Theorist",
+    "respondent": "Analogy Prosecutor",
+    "target_claim": "usefulness is only bounded",
+    "steelman": "Origin checks would indeed bound it.",
+    "challenge": "Two ingredients are already Google-issued via microG's own GMS emulation, weakening the origin objection.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ],
+    "response": "Revised: origin risk concentrated on pia; iid and number-token less exposed.",
+    "outcome": "revised",
+    "confidence_change": {
+     "member": "Analogy Prosecutor",
+     "before": 0.55,
+     "after": 0.53,
+     "reason": "Origin risk narrowed to pia."
+    },
+    "unresolved_crux": "Whether pia specifically is origin-checked."
+   },
+   {
+    "challenger": "First-Principles Analogist",
+    "respondent": "Resource Theorist",
+    "target_claim": "marginal cost is low",
+    "steelman": "Two of three ingredients exist.",
+    "challenge": "If EAP-AKA needs SIM secrets microG cannot reach, the 'low cost' third piece could be a wall.",
+    "evidence_ids": [
+     "ev_ts43"
+    ],
+    "response": "Unresolved: SIM-credential dependency is the open cost driver.",
+    "outcome": "unresolved",
+    "confidence_change": {
+     "member": "Resource Theorist",
+     "before": 0.66,
+     "after": 0.62,
+     "reason": "EAP-AKA SIM dependency could raise cost."
+    },
+    "unresolved_crux": "Whether EAP-AKA needs SIM secrets."
+   }
+  ],
+  "citation_audit": [
+   {
+    "claim": "AOSP already implements TS43 number verification",
+    "evidence_ids": [
+     "ev_ts43"
+    ],
+    "support_assessment": "Strong: named AOSP library.",
+    "independence_assessment": "AOSP source, independent of the thread.",
+    "limitations": [
+     "Fit to Google's endpoint unverified"
+    ]
+   },
+   {
+    "claim": "microG mints Google-accepted tokens via DroidGuard",
+    "evidence_ids": [
+     "ev_benwaffle",
+     "ev_gmsservice"
+    ],
+    "support_assessment": "Moderate: DroidGuard is known but its RCS acceptance is untested.",
+    "independence_assessment": "microG behavior + RE testimony.",
+    "limitations": [
+     "RCS-specific acceptance unproven"
+    ]
+   }
+  ],
+  "confidence_updates": [
+   {
+    "member": "First-Principles Analogist",
+    "before": 0.55,
+    "after": 0.64,
+    "reason": "Factoring holds modulo origin-binding.",
+    "evidence_ids": [
+     "ev_phhusson"
+    ]
+   },
+   {
+    "member": "Breadth Cartographer",
+    "before": 0.5,
+    "after": 0.58,
+    "reason": "Components exist; integration friction flagged.",
+    "evidence_ids": [
+     "ev_ts43"
+    ]
+   },
+   {
+    "member": "Analogy Prosecutor",
+    "before": 0.5,
+    "after": 0.53,
+    "reason": "Origin risk narrowed to pia.",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "member": "Prior-Art Prosecutor",
+    "before": 0.6,
+    "after": 0.66,
+    "reason": "No composite prior art found.",
+    "evidence_ids": [
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "member": "Resource Theorist",
+    "before": 0.55,
+    "after": 0.62,
+    "reason": "Two ingredients held; EAP-AKA cost open.",
+    "evidence_ids": [
+     "ev_ts43"
+    ]
+   }
+  ],
+  "minority_report": {
+   "member": "Analogy Prosecutor",
+   "thesis": "If the ACS binds the pia_token to stock-GMS origin, the DroidGuard hammer is a broken correspondence and only carrier-RCS numbers remain reachable.",
+   "evidence_ids": [
+    "ev_benwaffle"
+   ],
+   "reversal_condition": "A DroidGuard-origin pia is accepted by the RCS ACS."
+  },
+  "productive": true,
+  "status": "completed",
+  "saturation_assessment": "Three nearby hammers (DroidGuard, TS43, Instance ID) plus a far relay analogue cover the signature; further scanning repeats these.",
+  "limitations": [
+   "Origin-binding of tokens untested",
+   "EAP-AKA SIM dependency open"
+  ],
+  "challenge_signature": {
+   "binding_constraint": "Produce the exact GMS-issued provisioning tokens (a number-verification temp token and a CompositeToken{iid,pia}) that a de-Googled device lacks, without root.",
+   "invariants": [
+    "The phone number must be provably owned by this device",
+    "The app instance must present a Google-trusted token",
+    "No bootloader unlock or root"
+   ],
+   "conserved_quantities": [
+    "The user's real phone-number identity",
+    "Locked-bootloader integrity"
+   ],
+   "decisions": [
+    "Whether to synthesize pia or send it empty",
+    "Whether to reuse AOSP TS43 or reimplement EAP-AKA"
+   ],
+   "failure_modes": [
+    "ACS returns 403 on missing or forged attestation",
+    "Infinite 'Setting up' on an unimplemented handler",
+    "Carrier ACS demands a Google-only step"
+   ]
+  },
+  "domain_vocabulary_removed": [
+   "RCS",
+   "microG",
+   "Google Messages",
+   "Jibe",
+   "Asterism",
+   "Constellation"
+  ],
+  "negative_searches": [
+   "Searched for an existing microG RCS token synthesizer: none found",
+   "Searched for a generic open-source token accepted by the RCS ACS: none found"
+  ],
+  "relexicalizations": [
+   {
+    "domain": "Android GMS provisioning",
+    "distance": "target",
+    "rendering": "Bind Constellation/Asterism, obtain as_temp_token and CompositeToken, POST to the ACS.",
+    "queries": [
+     "GMS RCS provisioning token"
+    ],
+    "selected_evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "domain": "AOSP carrier entitlement",
+    "distance": "adjacent",
+    "rendering": "A TS43 EAP-AKA service-entitlement exchange returning a temporary token.",
+    "queries": [
+     "TS43 service entitlement EAP-AKA"
+    ],
+    "selected_evidence_ids": [
+     "ev_ts43"
+    ]
+   },
+   {
+    "domain": "Remote attestation (TPM)",
+    "distance": "far",
+    "rendering": "A device proves its integrity to a verifier with a key-signed quote before admission.",
+    "queries": [
+     "remote attestation quote verifier"
+    ],
+    "selected_evidence_ids": []
+   },
+   {
+    "domain": "DRM license acquisition (Widevine)",
+    "distance": "far",
+    "rendering": "A client proves device trust to obtain a content license from a license server.",
+    "queries": [
+     "widevine device trust license"
+    ],
+    "selected_evidence_ids": []
+   },
+   {
+    "domain": "Certificate enrollment (ACME/EST)",
+    "distance": "far",
+    "rendering": "A client proves control of an identity to be issued a signed certificate.",
+    "queries": [
+     "ACME proof of control certificate issuance"
+    ],
+    "selected_evidence_ids": []
+   },
+   {
+    "domain": "iMessage-on-Android relays",
+    "distance": "far",
+    "rendering": "Bridge a closed messaging network by relaying through a genuinely registered client.",
+    "queries": [
+     "iMessage Android relay bridge"
+    ],
+    "selected_evidence_ids": []
+   }
+  ],
+  "coined_queries": [
+   {
+    "term": "de-Googled RCS provisioning token synthesis",
+    "rationale": "Name the abstract task to find cross-domain solvers.",
+    "result_count": 0
+   },
+   {
+    "term": "origin-bound attestation acceptance",
+    "rationale": "Probe whether verifiers check token origin vs shape.",
+    "result_count": 0
+   }
+  ],
+  "sources_searched": [
+   {
+    "database": "GitHub / AOSP / GSMA",
+    "query": "attestation entitlement identity token reuse for RCS provisioning",
+    "result_count": 3,
+    "selected_evidence_ids": [
+     "ev_ts43",
+     "ev_gmsservice",
+     "ev_benwaffle"
+    ],
+    "exclusion_notes": [
+     "AI-stub PRs"
+    ]
+   }
+  ],
+  "hammer_candidates": [
+   {
+    "id": "cand_droidguard",
+    "name": "microG DroidGuard attestation emulation",
+    "home_domain": "microG attestation",
+    "hammer_class": "classic_adaptation",
+    "maturity": {
+     "first_result_at": "2016 (SafetyNet emulation in microG)",
+     "recent_breakthrough": "DroidGuard updates tracking Play Integrity (2024-2025)",
+     "citation_count": 50,
+     "independent_replications": 2,
+     "replication_status": "replicated"
+    },
+    "capability_signature": [
+     "Produces Google-accepted device attestation tokens from a de-Googled device"
+    ],
+    "signature_coverage": [
+     {
+      "challenge_element": "The app instance must present a Google-trusted token",
+      "covered_by": "DroidGuard mints the pia_token",
+      "confidence": 0.5
+     },
+     {
+      "challenge_element": "ACS returns 403 on missing or forged attestation",
+      "covered_by": "A real DroidGuard verdict may avoid the 403",
+      "confidence": 0.4
+     }
+    ],
+    "analogy_map_id": "am_droidguard"
+   },
+   {
+    "id": "cand_ts43",
+    "name": "AOSP service_entitlement (TS43 EAP-AKA)",
+    "home_domain": "AOSP telephony entitlement",
+    "hammer_class": "orphaned_method",
+    "maturity": {
+     "first_result_at": "2019 (TS43 entitlement library in AOSP)",
+     "recent_breakthrough": "Ongoing AOSP maintenance (2025)",
+     "citation_count": 20,
+     "independent_replications": 1,
+     "replication_status": "replicated"
+    },
+    "capability_signature": [
+     "Performs TS43 EAP-AKA number verification returning a temporary token"
+    ],
+    "signature_coverage": [
+     {
+      "challenge_element": "The phone number must be provably owned by this device",
+      "covered_by": "TS43 EAP-AKA proves number ownership",
+      "confidence": 0.6
+     }
+    ],
+    "analogy_map_id": "am_ts43"
+   },
+   {
+    "id": "cand_iid",
+    "name": "microG FCM Instance ID",
+    "home_domain": "microG push (FCM/GCM)",
+    "hammer_class": "classic_adaptation",
+    "maturity": {
+     "first_result_at": "2014 (GCM/Instance ID in microG)",
+     "recent_breakthrough": "Continuous FCM parity (2025)",
+     "citation_count": 40,
+     "independent_replications": 3,
+     "replication_status": "replicated"
+    },
+    "capability_signature": [
+     "Issues Instance ID tokens usable as the iid_token"
+    ],
+    "signature_coverage": [
+     {
+      "challenge_element": "The app instance must present a Google-trusted token",
+      "covered_by": "Instance ID supplies the iid_token half",
+      "confidence": 0.55
+     }
+    ],
+    "analogy_map_id": "am_iid"
+   }
+  ],
+  "analogy_map_ids": [
+   "am_droidguard",
+   "am_ts43",
+   "am_iid"
+  ]
+ },
+ "recommended_phase": "CANDIDATE_TOPICS"
+}

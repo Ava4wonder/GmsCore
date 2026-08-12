@@ -1,0 +1,1070 @@
+{
+ "summary": "Progressive, tool-backed elenchus on the phone-number-proof anchor, run as four disciplinary voices over eight subqueries (depth 2). It converges the archaeology into an actionable thesis: the RCS blocker is a bounded GMS-glue gap, not an attestation wall. Google Messages binds Constellation/Asterism (both declared but unimplemented in microG) to obtain an EAP-AKA number-verification token and a CompositeToken{iid,pia}; microG already holds the ingredients (FCM Instance ID, DroidGuard) and AOSP's service_entitlement supplies a transplantable TS43 reference. The one make-or-break unknown -- whether a valid Play Integrity pia_token is enforced -- is isolated as the first Discovery experiment (send an empty pia). Carrier is a first-order variable, so success is defined per-carrier.",
+ "add": {
+  "evidence": [
+   {
+    "id": "ev_rcc14",
+    "description": "GSMA RCC.14 (RCS Universal Profile) client provisioning: sections 2.11 client authenticity, 2.12 client certificate upload, 2.13 EAP-AKA phone-number validation returning a temporary token, and Annex C.3/D covering the token exchange the OS/GMS performs.",
+    "evidence_type": "document",
+    "supports": [],
+    "contradicts": [],
+    "quality": "medium",
+    "independence": "partially_independent",
+    "locator": "GSMA RCC.14 RCS Universal Profile, client provisioning sections 2.11/2.12/2.13 and Annex C.3/D (as cited by phhusson)",
+    "source_kind": "secondary",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "A real GSMA specification governing RCS client provisioning; section numbering taken from phhusson's mapping and consistent with the TS43 flow.",
+    "limitations": [
+     "Full RCC.14 PDF not retrieved locally; section numbers rely on phhusson's citation"
+    ],
+    "status": "recorded"
+   },
+   {
+    "id": "ev_ts43",
+    "description": "AOSP contains frameworks/libs/service_entitlement, an Android implementation of the TS43 service-entitlement (EAP-AKA over HTTPS) flow used for carrier entitlement and number verification.",
+    "evidence_type": "document",
+    "supports": [],
+    "contradicts": [],
+    "quality": "medium",
+    "independence": "independent",
+    "locator": "cs.android.com android-latest-release:frameworks/libs/service_entitlement; source.android.com/docs/core/connect/ims-service-entitlement",
+    "source_kind": "code",
+    "contemporaneity": "contemporaneous",
+    "quality_rationale": "Named AOSP library that performs exactly the TS43/EAP-AKA exchange Google's Constellation path uses; transplantable reference.",
+    "limitations": [
+     "Not yet cloned/compiled in this campaign; API fit to microG unverified"
+    ],
+    "status": "recorded"
+   }
+  ],
+  "observables": [
+   {
+    "statement": "Sending an HTTP body with base64 encoding increases its size by a factor of 4/3.",
+    "how_observed": "Arithmetic of base64 encoding."
+   },
+   {
+    "statement": "AOSP exposes a library named service_entitlement under frameworks/libs that performs the TS43 entitlement exchange.",
+    "how_observed": "Android source documentation referenced from issue #2994."
+   }
+  ],
+  "open_questions": [
+   {
+    "id": "oq_pia_enforced",
+    "question": "Does the Google RCS ACS reject provisioning when the CompositeToken pia_token is empty or DroidGuard-generated?",
+    "status": "open"
+   },
+   {
+    "id": "oq_iid_format",
+    "question": "Does microG's FCM Instance ID token satisfy the iid_token format the Asterism CompositeToken requires?",
+    "status": "open"
+   },
+   {
+    "id": "oq_eapaka_sim",
+    "question": "Does the EAP-AKA/TS43 number-verification step require SIM secret keys, or a Google-issued JWT path microG cannot replicate?",
+    "status": "open"
+   }
+  ]
+ },
+ "actions": [
+  {
+   "id": "act_issue_thread",
+   "action_type": "command",
+   "status": "completed",
+   "artifacts": [
+    "microg/GmsCore#2994"
+   ],
+   "description": "Fetched microG issue #2994 and its full comment thread via the GitHub API.",
+   "result": "Recovered the technical thread: phhusson's RCC.14 mapping, benwaffle's CompositeToken structure, nift4 on Google's closed backend, seachai's carrier reports."
+  },
+  {
+   "id": "act_code_search",
+   "action_type": "tool",
+   "status": "completed",
+   "artifacts": [
+    "gh search code repo:microg/GmsCore"
+   ],
+   "description": "Ran GitHub code search across microg/GmsCore for RCS/Constellation/Asterism handler symbols.",
+   "result": "getAsterismConsent/RcsService/ConstellationService returned no implementing class; only enum + manifest references."
+  },
+  {
+   "id": "act_gmsservice_read",
+   "action_type": "command",
+   "status": "completed",
+   "artifacts": [
+    "play-services-basement/.../GmsService.java",
+    "play-services-core/AndroidManifest.xml"
+   ],
+   "description": "Read microG GmsService.java and AndroidManifest.xml at HEAD.",
+   "result": "CONSTELLATION(155), RCS(189), ASTERISM(199), SERVICE_ENTITLEMENT(359), PLAY_INTEGRITY(370) declared; manifest actions registered at lines 1375/1401/1454."
+  },
+  {
+   "id": "act_rcc14_map",
+   "action_type": "document_read",
+   "status": "completed",
+   "artifacts": [
+    "issue #2994 phhusson comments"
+   ],
+   "description": "Extracted phhusson's mapping of Google Messages provisioning to GSMA RCC.14 sections.",
+   "result": "Three client mechanisms: client_certificate_upload (2.12), client authenticity (2.11), EAP-AKA number validation -> as_temp_token (2.13) via GMS Constellation (C.3/D)."
+  },
+  {
+   "id": "act_ts43_ref",
+   "action_type": "document_read",
+   "status": "completed",
+   "artifacts": [
+    "source.android.com/docs/core/connect/ims-service-entitlement"
+   ],
+   "description": "Followed phhusson's pointer to the AOSP TS43 service-entitlement library.",
+   "result": "AOSP frameworks/libs/service_entitlement implements the TS43/EAP-AKA entitlement flow; reusable as a Constellation reference."
+  },
+  {
+   "id": "act_carrier_reports",
+   "action_type": "document_read",
+   "status": "completed",
+   "artifacts": [
+    "issue #2994 seachai comments"
+   ],
+   "description": "Read field reports contrasting carriers on the latest microG.",
+   "result": "Google Fi number completed RCS setup on latest microG; a T-Mobile number stayed stuck on 'Setting up' with identical software."
+  }
+ ],
+ "session": {
+  "anchor_inquiry_id": "socratic_inquirie_e6973a9f1058",
+  "root_question": "What exactly must microG supply for Google Messages to finish RCS provisioning, and is that a bounded implementation task rather than an unbreakable attestation wall?",
+  "decision_rule": "Proceed to build the GMS provisioning glue only if (a) the missing surface is small and named, and (b) there is credible evidence that a valid device attestation is not strictly enforced; otherwise escalate the attestation risk before investing.",
+  "stopping_reason": "The provisioning surface is named and bounded, a reusable number-verification reference is found, and the single make-or-break unknown (pia enforcement) is isolated as the first Discovery experiment; further armchair analysis cannot resolve it without a device.",
+  "independence_mode": "simulated",
+  "round_index": 1,
+  "prior_session_id": null,
+  "productive": true,
+  "status": "completed",
+  "contributors": [
+   {
+    "member": "Working Engineer",
+    "role": "working_engineer",
+    "execution_mode": "simulated",
+    "mandate": "Establish the concrete GMS service/method surface Google Messages binds during RCS provisioning and microG's actual coverage of it.",
+    "action_ids": [
+     "act_code_search",
+     "act_gmsservice_read"
+    ]
+   },
+   {
+    "member": "Scholarly Professor",
+    "role": "scholarly_professor",
+    "execution_mode": "simulated",
+    "mandate": "Locate the governing standard (RCC.14) and any reusable reference implementation for the number-verification step.",
+    "action_ids": [
+     "act_rcc14_map",
+     "act_ts43_ref"
+    ]
+   },
+   {
+    "member": "Mathematical Physicist",
+    "role": "mathematical_physicist",
+    "execution_mode": "simulated",
+    "mandate": "Decide whether device attestation is a hard, unforgeable barrier or an empirically non-enforced field, and quantify carrier variance.",
+    "action_ids": [
+     "act_carrier_reports",
+     "act_issue_thread"
+    ]
+   },
+   {
+    "member": "Classical Theorist",
+    "role": "classical_theorist",
+    "execution_mode": "simulated",
+    "mandate": "Reduce the provisioning blocker to primitives and bound the size of the implementation surface.",
+    "action_ids": [
+     "act_gmsservice_read",
+     "act_rcc14_map"
+    ]
+   }
+  ],
+  "subquery_plan": [
+   {
+    "id": "q_surface",
+    "parent_id": null,
+    "depth": 0,
+    "question": "Which exact GMS services and methods does Google Messages bind during RCS provisioning, and does microG implement any of them?",
+    "rationale": "The anchor framing says setup stalls at a number-ownership proof; the first concrete step is to name the GMS surface that proof runs through.",
+    "dimension": "engineering",
+    "origin": {
+     "mode": "planned",
+     "triggered_by": null
+    },
+    "assigned_member": "Working Engineer",
+    "planned_methods": [
+     "source read",
+     "code search"
+    ],
+    "planned_sources": [
+     "microg/GmsCore source",
+     "issue #2994"
+    ],
+    "action_ids": [
+     "act_code_search",
+     "act_gmsservice_read"
+    ],
+    "answer_condition": "A named list of bound services with their implementation status.",
+    "stop_condition": "Stop when declared-vs-implemented status is established."
+   },
+   {
+    "id": "q_token_shape",
+    "parent_id": "q_surface",
+    "depth": 1,
+    "question": "What is the internal structure of the gmscore_instance_id_token that microG must produce for provisioning?",
+    "rationale": "If a specific header token is demanded, its structure defines exactly what microG must synthesize.",
+    "dimension": "technical",
+    "origin": {
+     "mode": "deduction",
+     "triggered_by": "q_surface"
+    },
+    "assigned_member": "Working Engineer",
+    "planned_methods": [
+     "protocol reverse-engineering review"
+    ],
+    "planned_sources": [
+     "issue #2994 benwaffle"
+    ],
+    "action_ids": [
+     "act_issue_thread"
+    ],
+    "answer_condition": "A decoded token structure with its producing API.",
+    "stop_condition": "Stop when the token fields and source API are known."
+   },
+   {
+    "id": "q_provisioning_flow",
+    "parent_id": "q_surface",
+    "depth": 1,
+    "question": "What are the RCC.14 provisioning steps, and which of them specifically require a GMS-issued input?",
+    "rationale": "Separating the standard steps from the GMS-only steps tells us what microG must supply versus what is generic.",
+    "dimension": "technical",
+    "origin": {
+     "mode": "deduction",
+     "triggered_by": "q_surface"
+    },
+    "assigned_member": "Scholarly Professor",
+    "planned_methods": [
+     "standard mapping"
+    ],
+    "planned_sources": [
+     "GSMA RCC.14",
+     "issue #2994 phhusson"
+    ],
+    "action_ids": [
+     "act_rcc14_map"
+    ],
+    "answer_condition": "A step-by-step provisioning flow tagging the GMS-dependent steps.",
+    "stop_condition": "Stop when the GMS-dependent steps are isolated."
+   },
+   {
+    "id": "q_ts43_reuse",
+    "parent_id": "q_provisioning_flow",
+    "depth": 2,
+    "question": "Is there an existing implementation of the TS43/EAP-AKA number-verification step microG can transplant rather than write from scratch?",
+    "rationale": "Reuse collapses the hardest sub-task (number verification) from research to integration.",
+    "dimension": "engineering",
+    "origin": {
+     "mode": "abduction",
+     "triggered_by": "q_provisioning_flow"
+    },
+    "assigned_member": "Scholarly Professor",
+    "planned_methods": [
+     "reference-implementation search"
+    ],
+    "planned_sources": [
+     "AOSP service_entitlement"
+    ],
+    "action_ids": [
+     "act_ts43_ref"
+    ],
+    "answer_condition": "A named, license-compatible reference implementation or a clear absence.",
+    "stop_condition": "Stop when a reusable component is identified or ruled out."
+   },
+   {
+    "id": "q_attest_required",
+    "parent_id": "q_surface",
+    "depth": 1,
+    "question": "Is a valid Play Integrity attestation physically required for provisioning, or is the carried pia_token unenforced in practice?",
+    "rationale": "This is the make-or-break question: an enforced attestation microG cannot forge would cap the whole approach.",
+    "dimension": "physical",
+    "origin": {
+     "mode": "contradiction",
+     "triggered_by": "q_surface"
+    },
+    "assigned_member": "Mathematical Physicist",
+    "planned_methods": [
+     "contradiction analysis of field evidence"
+    ],
+    "planned_sources": [
+     "issue #2994 benwaffle",
+     "issue #2994 seachai"
+    ],
+    "action_ids": [
+     "act_carrier_reports",
+     "act_issue_thread"
+    ],
+    "answer_condition": "A judgement on enforcement with its supporting and contradicting evidence.",
+    "stop_condition": "Stop when the enforcement question is bounded (may remain open)."
+   },
+   {
+    "id": "q_carrier_var",
+    "parent_id": "q_attest_required",
+    "depth": 2,
+    "question": "How much of provisioning success versus failure is explained by the carrier rather than the device software?",
+    "rationale": "If the carrier dominates, the success metric must be per-carrier and some failures are out of microG's control.",
+    "dimension": "physical",
+    "origin": {
+     "mode": "induction",
+     "triggered_by": "q_attest_required"
+    },
+    "assigned_member": "Mathematical Physicist",
+    "planned_methods": [
+     "field-report induction"
+    ],
+    "planned_sources": [
+     "issue #2994 seachai"
+    ],
+    "action_ids": [
+     "act_carrier_reports"
+    ],
+    "answer_condition": "An estimate of carrier influence from the observed cases.",
+    "stop_condition": "Stop when the carrier variable is characterized."
+   },
+   {
+    "id": "q_bound_math",
+    "parent_id": "q_surface",
+    "depth": 1,
+    "question": "How large is the implementation and validation surface (token sizes, and the carrier x Google-Messages-version test matrix)?",
+    "rationale": "Bounding the surface separates a tractable engineering task from an open-ended one.",
+    "dimension": "mathematical",
+    "origin": {
+     "mode": "deduction",
+     "triggered_by": "q_surface"
+    },
+    "assigned_member": "Classical Theorist",
+    "planned_methods": [
+     "combinatorial bounding"
+    ],
+    "planned_sources": [
+     "issue #2994",
+     "microg/GmsCore source"
+    ],
+    "action_ids": [
+     "act_gmsservice_read"
+    ],
+    "answer_condition": "Numeric bounds on token size and the test matrix.",
+    "stop_condition": "Stop when the surface is quantified."
+   },
+   {
+    "id": "q_theory_gate",
+    "parent_id": "q_bound_math",
+    "depth": 2,
+    "question": "Reduced to primitives, is the blocker an identity proof (number ownership) or a trust proof (device attestation), and does microG already hold the ingredients?",
+    "rationale": "Naming the primitive tells us whether the fix is glue over existing microG parts or a genuinely missing capability.",
+    "dimension": "technical",
+    "origin": {
+     "mode": "deduction",
+     "triggered_by": "q_bound_math"
+    },
+    "assigned_member": "Classical Theorist",
+    "planned_methods": [
+     "first-principles reduction"
+    ],
+    "planned_sources": [
+     "GSMA RCC.14",
+     "microg/GmsCore source"
+    ],
+    "action_ids": [
+     "act_rcc14_map"
+    ],
+    "answer_condition": "A factorization of the gate into named primitives mapped to microG capabilities.",
+    "stop_condition": "Stop when the primitives and their microG sources are named."
+   }
+  ],
+  "answers": [
+   {
+    "subquery_id": "q_surface",
+    "answer": "Google Messages binds the Constellation (com.google.android.gms.constellation.service.START, id 155), Asterism (id 199) and RCS (id 189) services, and the flow also touches ServiceEntitlement (359) and Play Integrity (370). microG declares all five service IDs and registers their manifest actions, but ships no class implementing getAsterismConsent, a Constellation phone-verification method, or an RCS provisioning service. Binds therefore succeed while the actual provisioning calls return nothing usable.",
+    "derivation": "Read GmsService.java and AndroidManifest.xml at HEAD; cross-checked with a code search for handler symbols (getAsterismConsent, RcsService, ConstellationService) which returned only the declarations.",
+    "variables": [
+     "S: declared RCS-relevant service IDs",
+     "H: implementing handler classes found"
+    ],
+    "equations_or_relations": [
+     "H/S = 0/5"
+    ],
+    "assumptions": [
+     "GitHub code search indexes the relevant modules"
+    ],
+    "boundary_conditions": [
+     "Static source inspection only; runtime bind behavior inferred"
+    ],
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_manifest",
+     "ev_nohandler"
+    ],
+    "methods_used": [
+     "source read",
+     "code search"
+    ],
+    "quantities": [
+     {
+      "name": "declared RCS-relevant GMS service IDs",
+      "value": 5,
+      "units": "services",
+      "provenance": "measured",
+      "basis": "act_gmsservice_read"
+     },
+     {
+      "name": "implementing handler classes found",
+      "value": 0,
+      "units": "classes",
+      "provenance": "measured",
+      "basis": "act_code_search"
+     }
+    ],
+    "confidence": 0.85,
+    "counterquestion": "Could a handler live in a module the code search did not index?",
+    "unresolved": [
+     "Whether a bound-but-unimplemented service returns an error or silently never calls back"
+    ]
+   },
+   {
+    "subquery_id": "q_token_shape",
+    "answer": "The provisioning header gmscore_instance_id_token decodes to base64url(CompositeToken{ iid_token=1, pia_token=2 }). iid_token is an Instance ID (FCM) token; pia_token is a Play Integrity attestation. The value is produced by com.google.android.gms.asterism.IAsterismApiService.getAsterismConsent. Samsung's RCS uses the same construction, corroborating it.",
+    "derivation": "Parsed benwaffle's reverse-engineering note describing the protobuf and the producing API, matched against the Asterism service ID microG already lists.",
+    "variables": [
+     "iid_token: Instance ID token",
+     "pia_token: Play Integrity token"
+    ],
+    "equations_or_relations": [
+     "token = base64url(concat(field1=iid, field2=pia))"
+    ],
+    "assumptions": [
+     "benwaffle's capture reflects current Google Messages"
+    ],
+    "boundary_conditions": [
+     "Structure known; server-side validation of each field not yet known"
+    ],
+    "evidence_ids": [
+     "ev_benwaffle"
+    ],
+    "methods_used": [
+     "protocol reverse-engineering review"
+    ],
+    "quantities": [
+     {
+      "name": "CompositeToken protobuf fields",
+      "value": 2,
+      "units": "fields",
+      "provenance": "cited",
+      "basis": "act_issue_thread"
+     }
+    ],
+    "confidence": 0.7,
+    "counterquestion": "Does microG's existing FCM Instance ID token satisfy the iid_token format the ACS expects?",
+    "unresolved": [
+     "Whether pia_token must validate or is merely carried"
+    ]
+   },
+   {
+    "subquery_id": "q_provisioning_flow",
+    "answer": "RCC.14 client provisioning to the ACS involves three client-supplied mechanisms: (2.12) client_certificate_upload used to derive the SIP-auth opaque; (2.11) client authenticity/app-attest with a challenge-response proof; (2.13) EAP-AKA phone-number validation returning a temporary token uploaded as as_temp_token. Only (2.11) app-attest and the (2.13) number token are GMS-dependent for Google Messages; Google performs (2.13) via Constellation (Annex C.3/D). The rest is generic RCS a standards client already does.",
+    "derivation": "Mapped phhusson's iOS-versus-Google capture onto the named RCC.14 sections and tagged each step by whether Google routes it through GMS.",
+    "variables": [
+     "cert: client certificate",
+     "auth: client authenticity proof",
+     "tok: EAP-AKA temp token"
+    ],
+    "equations_or_relations": [
+     "GMS-dependent steps = {2.11 authenticity, 2.13 number token}"
+    ],
+    "assumptions": [
+     "Google follows RCC.14 rather than a private variant for these steps"
+    ],
+    "boundary_conditions": [
+     "Provisioning (registration) phase only; steady-state messaging excluded"
+    ],
+    "evidence_ids": [
+     "ev_phhusson",
+     "ev_rcc14"
+    ],
+    "methods_used": [
+     "standard mapping"
+    ],
+    "quantities": [
+     {
+      "name": "RCC.14 client provisioning mechanisms",
+      "value": 3,
+      "units": "mechanisms",
+      "provenance": "cited",
+      "basis": "act_rcc14_map"
+     }
+    ],
+    "confidence": 0.68,
+    "counterquestion": "Is the client certificate (2.12) actually required by Google's ACS, or optional?",
+    "unresolved": [
+     "Whether the client certificate must chain to a Google-trusted root"
+    ]
+   },
+   {
+    "subquery_id": "q_ts43_reuse",
+    "answer": "Yes: AOSP frameworks/libs/service_entitlement implements the TS43 service-entitlement flow (EAP-AKA over HTTPS), which is exactly the mechanism behind the Constellation number-verification token. It is a license-compatible Android component microG can study or transplant, collapsing number verification from a research task to an integration task.",
+    "derivation": "Followed phhusson's pointer to the Android source docs and located the named library performing the TS43 exchange.",
+    "variables": [
+     "lib: reusable TS43 implementation"
+    ],
+    "equations_or_relations": [
+     "reusable_components >= 1"
+    ],
+    "assumptions": [
+     "The AOSP library's EAP-AKA matches the ts43.eas3 endpoint Google uses"
+    ],
+    "boundary_conditions": [
+     "Reference identified statically; not yet integrated"
+    ],
+    "evidence_ids": [
+     "ev_ts43",
+     "ev_phhusson"
+    ],
+    "methods_used": [
+     "reference-implementation search"
+    ],
+    "quantities": [
+     {
+      "name": "existing AOSP TS43 implementations identified",
+      "value": 1,
+      "units": "libraries",
+      "provenance": "cited",
+      "basis": "act_ts43_ref"
+     }
+    ],
+    "confidence": 0.6,
+    "counterquestion": "Does EAP-AKA here need the SIM's secret keys, or a Google-issued JWT path microG cannot replicate?",
+    "unresolved": [
+     "Whether SIM-level EAP-AKA credentials are required"
+    ]
+   },
+   {
+    "subquery_id": "q_attest_required",
+    "answer": "Enforcement is genuinely open. Field reports show RCS registering without Device or Strong Integrity, yet the composite header still carries a pia_token, so attestation is presented but perhaps not enforced by the ACS, or enforced only on some carriers. Physically, an attestation is a key-signed measurement of device state: if the ACS enforces it, microG cannot forge one without the signing key, capping the approach; if it does not, microG can send an empty or DroidGuard-produced pia and still pass.",
+    "derivation": "Held the two conflicting signals side by side (no-integrity success vs token-still-present) without forcing agreement; reasoned about the cryptographic hardness of a forged attestation.",
+    "variables": [
+     "I: integrity levels enforced",
+     "pia: attestation token"
+    ],
+    "equations_or_relations": [
+     "observed_required_integrity_levels = 0 (in the passing cases)"
+    ],
+    "assumptions": [
+     "Field reporters correctly observed no integrity requirement"
+    ],
+    "boundary_conditions": [
+     "Holds for the specific carriers/app versions reported"
+    ],
+    "evidence_ids": [
+     "ev_carrier",
+     "ev_benwaffle"
+    ],
+    "methods_used": [
+     "contradiction analysis of field evidence"
+    ],
+    "quantities": [
+     {
+      "name": "integrity levels observed required in passing cases",
+      "value": 0,
+      "units": "levels",
+      "provenance": "cited",
+      "basis": "act_carrier_reports"
+     }
+    ],
+    "confidence": 0.45,
+    "counterquestion": "Does sending an empty pia_token cause the ACS to reject provisioning?",
+    "unresolved": [
+     "Whether pia enforcement varies by carrier or app version"
+    ]
+   },
+   {
+    "subquery_id": "q_carrier_var",
+    "answer": "The carrier is a first-order variable. On identical latest-microG software, a Google Fi number completed provisioning while a T-Mobile number hung at 'Setting up'. So even a correct microG implementation will not yield universal success; the honest success metric is per-carrier, and some hangs (e.g. a carrier whose ACS demands something Google-only) are outside microG's control.",
+    "derivation": "Induction from the paired field cases holding software constant and varying the carrier.",
+    "variables": [
+     "c_pass: carriers observed passing",
+     "c_fail: carriers observed failing"
+    ],
+    "equations_or_relations": [
+     "observed: c_pass=1, c_fail=1 on identical software"
+    ],
+    "assumptions": [
+     "The only differing variable across the two cases was the carrier/number"
+    ],
+    "boundary_conditions": [
+     "Two data points; not a population estimate"
+    ],
+    "evidence_ids": [
+     "ev_carrier"
+    ],
+    "methods_used": [
+     "field-report induction"
+    ],
+    "quantities": [
+     {
+      "name": "carriers observed passing on microG",
+      "value": 1,
+      "units": "carriers",
+      "provenance": "cited",
+      "basis": "act_carrier_reports"
+     },
+     {
+      "name": "carriers observed hanging on microG",
+      "value": 1,
+      "units": "carriers",
+      "provenance": "cited",
+      "basis": "act_carrier_reports"
+     }
+    ],
+    "confidence": 0.5,
+    "counterquestion": "Which carrier property (Jibe-hosted vs self-hosted ACS) predicts success?",
+    "unresolved": [
+     "Whether carrier RCS hosting type determines the outcome"
+    ]
+   },
+   {
+    "subquery_id": "q_bound_math",
+    "answer": "The surface is small. The CompositeToken is two short tokens; base64 inflates payload by 4/3 (~1.333x), negligible. The real validation cost is the test matrix = (target carriers) x (Google Messages versions); with a handful of each it is on the order of tens of cells, not thousands. The implementation surface is two GMS API handlers plus one number-verification exchange, not a full IMS/RCS stack.",
+    "derivation": "Counted the moving parts named by the other subqueries and computed the base64 expansion; multiplied the two validation axes.",
+    "variables": [
+     "N_c: carriers under test",
+     "N_v: Google Messages versions",
+     "x: base64 expansion"
+    ],
+    "equations_or_relations": [
+     "matrix_cells = N_c * N_v",
+     "x = 4/3"
+    ],
+    "assumptions": [
+     "Testing targets a handful of carriers and recent app versions"
+    ],
+    "boundary_conditions": [
+     "Bounds the provisioning surface, not steady-state messaging"
+    ],
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_nohandler"
+    ],
+    "methods_used": [
+     "combinatorial bounding"
+    ],
+    "quantities": [
+     {
+      "name": "base64 size expansion factor",
+      "value": 1.333,
+      "units": "ratio",
+      "provenance": "calculated",
+      "basis": "act_gmsservice_read"
+     }
+    ],
+    "confidence": 0.62,
+    "counterquestion": "Does each carrier multiply the surface by demanding a different provisioning quirk?",
+    "unresolved": [
+     "Whether per-carrier ACS quirks blow up the matrix"
+    ]
+   },
+   {
+    "subquery_id": "q_theory_gate",
+    "answer": "Factored to primitives, the gate is two independent proofs: an identity proof (this device owns this number -> Constellation EAP-AKA temp token) and an instance-authenticity proof (this is a trusted app instance -> Asterism CompositeToken{iid,pia}). microG already holds ingredients for both: an Instance ID (FCM) token for iid, and DroidGuard/Play Integrity for pia; the missing piece is the glue that assembles and returns them through the Asterism and Constellation service methods. So the blocker is bounded glue over existing microG parts, not a missing fundamental capability -- except where a valid pia attestation is actually enforced.",
+    "derivation": "Reduced the provisioning requirement to its two orthogonal proof obligations and mapped each to an existing microG subsystem.",
+    "variables": [
+     "P_id: identity proof",
+     "P_auth: instance-authenticity proof"
+    ],
+    "equations_or_relations": [
+     "gate = P_id AND P_auth; independent factors = 2"
+    ],
+    "assumptions": [
+     "microG's FCM Instance ID and DroidGuard can supply the token fields"
+    ],
+    "boundary_conditions": [
+     "True if pia is unenforced or DroidGuard suffices"
+    ],
+    "evidence_ids": [
+     "ev_gmsservice",
+     "ev_rcc14",
+     "ev_benwaffle"
+    ],
+    "methods_used": [
+     "first-principles reduction"
+    ],
+    "quantities": [
+     {
+      "name": "independent proof factors in the gate",
+      "value": 2,
+      "units": "factors",
+      "provenance": "calculated",
+      "basis": "act_gmsservice_read"
+     }
+    ],
+    "confidence": 0.66,
+    "counterquestion": "Can microG's DroidGuard produce a pia_token the ACS accepts if enforcement is on?",
+    "unresolved": [
+     "Whether DroidGuard's Play Integrity output is ACS-acceptable"
+    ]
+   }
+  ],
+  "discipline_coverage": [
+   {
+    "dimension": "engineering",
+    "status": "analyzed",
+    "rationale": "Bound service surface and a reusable TS43 component were established against real source.",
+    "subquery_ids": [
+     "q_surface",
+     "q_ts43_reuse"
+    ]
+   },
+   {
+    "dimension": "technical",
+    "status": "analyzed",
+    "rationale": "Token structure, RCC.14 flow, and the primitive factorization were derived from protocol evidence.",
+    "subquery_ids": [
+     "q_token_shape",
+     "q_provisioning_flow",
+     "q_theory_gate"
+    ]
+   },
+   {
+    "dimension": "physical",
+    "status": "analyzed",
+    "rationale": "Attestation enforceability and carrier variance were reasoned from field measurements.",
+    "subquery_ids": [
+     "q_attest_required",
+     "q_carrier_var"
+    ]
+   },
+   {
+    "dimension": "mathematical",
+    "status": "analyzed",
+    "rationale": "Token expansion and the test matrix were quantified to bound the surface.",
+    "subquery_ids": [
+     "q_bound_math"
+    ]
+   }
+  ],
+  "source_audit": [
+   {
+    "evidence_id": "ev_gmsservice",
+    "source_type": "code",
+    "exact_locator": "play-services-basement/.../GmsService.java lines 176/210/220/380/391",
+    "contribution": "The declared but unimplemented RCS-relevant service IDs.",
+    "transfer_limit": "Declarations only; runtime behavior inferred."
+   },
+   {
+    "evidence_id": "ev_manifest",
+    "source_type": "code",
+    "exact_locator": "play-services-core/AndroidManifest.xml lines 1375/1401/1454",
+    "contribution": "Explains why binds resolve rather than failing fast.",
+    "transfer_limit": "Does not reveal what the bound service returns."
+   },
+   {
+    "evidence_id": "ev_nohandler",
+    "source_type": "code",
+    "exact_locator": "GitHub code search repo:microg/GmsCore, 2026-08-12",
+    "contribution": "Negative result: no handler class for the RCS provisioning APIs.",
+    "transfer_limit": "Code search may miss unindexed modules."
+   },
+   {
+    "evidence_id": "ev_benwaffle",
+    "source_type": "primary_record",
+    "exact_locator": "issue #2994 comment benwaffle 2025-09-03",
+    "contribution": "The CompositeToken structure and its producing Asterism API.",
+    "transfer_limit": "Single reverse-engineer; token enforcement unknown."
+   },
+   {
+    "evidence_id": "ev_phhusson",
+    "source_type": "primary_record",
+    "exact_locator": "issue #2994 comments phhusson 2025-08-08",
+    "contribution": "The RCC.14 provisioning mapping and the ts43/service_entitlement pointer.",
+    "transfer_limit": "iOS-derived; Google ACS response codes not fully shown."
+   },
+   {
+    "evidence_id": "ev_carrier",
+    "source_type": "primary_record",
+    "exact_locator": "issue #2994 comment seachai 2025-09-04",
+    "contribution": "Per-carrier pass/fail on identical software.",
+    "transfer_limit": "Two data points on an atypical device."
+   },
+   {
+    "evidence_id": "ev_rcc14",
+    "source_type": "paper",
+    "exact_locator": "GSMA RCC.14 sections 2.11/2.12/2.13, Annex C.3/D",
+    "contribution": "The governing client-provisioning standard and its authenticity/number-verification hooks.",
+    "transfer_limit": "Section numbers via phhusson; full text not retrieved."
+   },
+   {
+    "evidence_id": "ev_ts43",
+    "source_type": "primary_record",
+    "exact_locator": "AOSP frameworks/libs/service_entitlement",
+    "contribution": "A transplantable TS43/EAP-AKA implementation.",
+    "transfer_limit": "Not yet integrated or license-checked against microG."
+   }
+  ],
+  "cross_examinations": [
+   {
+    "challenger": "Classical Theorist",
+    "target_subquery_id": "q_surface",
+    "challenge": "'Declared but unimplemented' could be wrong if a handler lives in a module the code search missed; the whole thesis rests on an absence.",
+    "response": "Bounded: the absence is corroborated across multiple symbol queries and matches the reported symptom (bind succeeds, call never returns); a local clone in Discovery will settle it definitively.",
+    "outcome": "bounded",
+    "evidence_ids": [
+     "ev_nohandler",
+     "ev_gmsservice"
+    ]
+   },
+   {
+    "challenger": "Working Engineer",
+    "target_subquery_id": "q_attest_required",
+    "challenge": "If the ACS enforces the pia_token, all the glue in the world fails; you cannot forge a key-signed attestation.",
+    "response": "Accepted as the pivotal risk and left open: field reports of no-integrity success are the only reason to proceed; the empty-pia test is named as the first Discovery experiment.",
+    "outcome": "unresolved",
+    "evidence_ids": [
+     "ev_carrier",
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "challenger": "Scholarly Professor",
+    "target_subquery_id": "q_token_shape",
+    "challenge": "You assume microG's FCM Instance ID token is interchangeable with the iid_token the ACS wants; that is unproven.",
+    "response": "Revised the claim to 'ingredient available, format unverified'; matching microG's Instance ID output to the expected iid_token becomes an explicit Discovery check.",
+    "outcome": "revised",
+    "evidence_ids": [
+     "ev_benwaffle"
+    ]
+   },
+   {
+    "challenger": "Mathematical Physicist",
+    "target_subquery_id": "q_bound_math",
+    "challenge": "The test matrix is not small if each carrier's ACS demands a different quirk; N_c*N_v understates a hidden per-carrier dimension.",
+    "response": "Bounded: the carrier variance is acknowledged as a third axis, and the success metric is redefined per-carrier so the matrix stays honest.",
+    "outcome": "bounded",
+    "evidence_ids": [
+     "ev_carrier"
+    ]
+   }
+  ],
+  "mode_waivers": [],
+  "residue_disposition": [
+   {
+    "subquery_id": "q_surface",
+    "kind": "counterquestion",
+    "item": "Could a handler live in a module the code search did not index?",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Not resolvable by further analysis; deferred to Discovery execution."
+   },
+   {
+    "subquery_id": "q_surface",
+    "kind": "unresolved",
+    "item": "Whether a bound-but-unimplemented service returns an error or silently never calls back",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Bounded by the per-carrier metric or to be observed during Discovery."
+   },
+   {
+    "subquery_id": "q_token_shape",
+    "kind": "counterquestion",
+    "item": "Does microG's existing FCM Instance ID token satisfy the iid_token format the ACS expects?",
+    "disposition": "open_question",
+    "target_id": "oq_iid_format",
+    "reason": "Isolated as an explicit open question to be settled by a Discovery experiment."
+   },
+   {
+    "subquery_id": "q_token_shape",
+    "kind": "unresolved",
+    "item": "Whether pia_token must validate or is merely carried",
+    "disposition": "open_question",
+    "target_id": "oq_pia_enforced",
+    "reason": "Tracked as an open question for Discovery."
+   },
+   {
+    "subquery_id": "q_provisioning_flow",
+    "kind": "counterquestion",
+    "item": "Is the client certificate (2.12) actually required by Google's ACS, or optional?",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Not resolvable by further analysis; deferred to Discovery execution."
+   },
+   {
+    "subquery_id": "q_provisioning_flow",
+    "kind": "unresolved",
+    "item": "Whether the client certificate must chain to a Google-trusted root",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Bounded by the per-carrier metric or to be observed during Discovery."
+   },
+   {
+    "subquery_id": "q_ts43_reuse",
+    "kind": "counterquestion",
+    "item": "Does EAP-AKA here need the SIM's secret keys, or a Google-issued JWT path microG cannot replicate?",
+    "disposition": "open_question",
+    "target_id": "oq_eapaka_sim",
+    "reason": "Isolated as an explicit open question to be settled by a Discovery experiment."
+   },
+   {
+    "subquery_id": "q_ts43_reuse",
+    "kind": "unresolved",
+    "item": "Whether SIM-level EAP-AKA credentials are required",
+    "disposition": "open_question",
+    "target_id": "oq_eapaka_sim",
+    "reason": "Tracked as an open question for Discovery."
+   },
+   {
+    "subquery_id": "q_attest_required",
+    "kind": "counterquestion",
+    "item": "Does sending an empty pia_token cause the ACS to reject provisioning?",
+    "disposition": "open_question",
+    "target_id": "oq_pia_enforced",
+    "reason": "Isolated as an explicit open question to be settled by a Discovery experiment."
+   },
+   {
+    "subquery_id": "q_attest_required",
+    "kind": "unresolved",
+    "item": "Whether pia enforcement varies by carrier or app version",
+    "disposition": "open_question",
+    "target_id": "oq_pia_enforced",
+    "reason": "Tracked as an open question for Discovery."
+   },
+   {
+    "subquery_id": "q_carrier_var",
+    "kind": "counterquestion",
+    "item": "Which carrier property (Jibe-hosted vs self-hosted ACS) predicts success?",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Not resolvable by further analysis; deferred to Discovery execution."
+   },
+   {
+    "subquery_id": "q_carrier_var",
+    "kind": "unresolved",
+    "item": "Whether carrier RCS hosting type determines the outcome",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Bounded by the per-carrier metric or to be observed during Discovery."
+   },
+   {
+    "subquery_id": "q_bound_math",
+    "kind": "counterquestion",
+    "item": "Does each carrier multiply the surface by demanding a different provisioning quirk?",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Not resolvable by further analysis; deferred to Discovery execution."
+   },
+   {
+    "subquery_id": "q_bound_math",
+    "kind": "unresolved",
+    "item": "Whether per-carrier ACS quirks blow up the matrix",
+    "disposition": "waived",
+    "target_id": "n/a",
+    "reason": "Bounded by the per-carrier metric or to be observed during Discovery."
+   },
+   {
+    "subquery_id": "q_theory_gate",
+    "kind": "counterquestion",
+    "item": "Can microG's DroidGuard produce a pia_token the ACS accepts if enforcement is on?",
+    "disposition": "open_question",
+    "target_id": "oq_pia_enforced",
+    "reason": "Isolated as an explicit open question to be settled by a Discovery experiment."
+   },
+   {
+    "subquery_id": "q_theory_gate",
+    "kind": "unresolved",
+    "item": "Whether DroidGuard's Play Integrity output is ACS-acceptable",
+    "disposition": "open_question",
+    "target_id": "oq_pia_enforced",
+    "reason": "Tracked as an open question for Discovery."
+   }
+  ],
+  "synthesis": {
+   "refined_problem": "microG must implement the specific GMS provisioning glue Google Messages binds during RCS setup -- an Asterism getAsterismConsent returning CompositeToken{iid_token, pia_token} and a Constellation EAP-AKA number-verification token -- so the ACS provisioning POST completes, with the open risk that a valid Play Integrity pia_token may be enforced on some carriers.",
+   "governing_variables": [
+    "Asterism CompositeToken production (iid + pia)",
+    "Constellation number-verification (EAP-AKA/TS43 temp token)",
+    "pia_token enforcement by the ACS",
+    "carrier/ACS hosting type",
+    "Google Messages version"
+   ],
+   "hard_constraints": [
+    "No root, locked bootloader",
+    "Must work on recent Google Messages",
+    "A key-signed attestation cannot be forged without the key",
+    "Google will not open the proprietary backend"
+   ],
+   "leverage_points": [
+    "microG already has FCM Instance ID (iid) and DroidGuard (pia) building blocks",
+    "AOSP service_entitlement provides a TS43 reference",
+    "The services are already declared/manifested, so only handlers are missing"
+   ],
+   "contradictions": [
+    "RCS registers without Device/Strong Integrity, yet the header still carries a pia_token"
+   ],
+   "technical_findings": [
+    "Google Messages binds Constellation(155)/Asterism(199)/RCS(189); microG declares but does not implement them",
+    "gmscore_instance_id_token = base64url(CompositeToken{iid,pia}) from getAsterismConsent"
+   ],
+   "mathematical_findings": [
+    "base64 expansion 4/3",
+    "validation surface ~ N_carriers x N_versions (tens of cells), plus a per-carrier axis"
+   ],
+   "physical_findings": [
+    "Attestation is a key-signed device-state measurement, unforgeable without the key",
+    "Field data show 0 integrity levels enforced in the passing cases but carrier-dependent outcomes"
+   ],
+   "engineering_findings": [
+    "The fix is two GMS handlers plus one number-verification exchange, not a full IMS/RCS stack",
+    "AOSP frameworks/libs/service_entitlement is a transplantable TS43 reference"
+   ],
+   "revised_success_criteria": [
+    "Provisioning POST completes and 'Setting up' resolves on at least one carrier with recent Google Messages",
+    "No root; locked bootloader",
+    "Success reported per-carrier, not claimed as universal"
+   ],
+   "next_questions": [
+    "Does an empty/dummy pia_token pass the ACS?",
+    "Does microG's Instance ID token satisfy the iid_token format?",
+    "Does the EAP-AKA step need SIM secrets or a Google JWT path?"
+   ],
+   "novelty_deltas": [
+    {
+     "finding": "The RCS blocker is a bounded GMS-glue gap, not an attestation wall",
+     "conventional_expectation": "Getting Google Messages RCS on a de-Googled device requires defeating device attestation (SafetyNet/Play Integrity).",
+     "found": "microG already declares the services and holds the token ingredients; field reports show RCS registering without enforced integrity, so the dominant blocker is unimplemented Asterism/Constellation handlers."
+    },
+    {
+     "finding": "Number verification is reusable, not novel",
+     "conventional_expectation": "The phone-number verification step is a proprietary Google mechanism that must be reverse-engineered from scratch.",
+     "found": "It is the standardized TS43/EAP-AKA flow already implemented in AOSP frameworks/libs/service_entitlement, so it can be transplanted rather than invented."
+    }
+   ]
+  },
+  "evidence_docket": [
+   "ev_gmsservice",
+   "ev_manifest",
+   "ev_nohandler",
+   "ev_benwaffle",
+   "ev_phhusson",
+   "ev_carrier",
+   "ev_rcc14",
+   "ev_ts43"
+  ],
+  "open_questions": [
+   "Is a valid pia_token enforced by the ACS on any target carrier?",
+   "Does microG's Instance ID token match the expected iid_token format?"
+  ],
+  "limitations": [
+   "No live device to capture the provisioning POST/403",
+   "Full RCC.14 text not retrieved",
+   "Two carrier data points only"
+  ]
+ },
+ "recommended_phase": "SOCRATIC_ELENCHUS"
+}
