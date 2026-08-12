@@ -1,0 +1,32 @@
+<!-- microG RCS bounty (#2994): wire the already-declared provisioning actions to
+     real handlers. These <action> lines already exist in
+     play-services-core/src/main/AndroidManifest.xml (asterism ~1375,
+     constellation ~1401, rcs ~1454) but currently resolve to no implementing
+     service. Add the services below. -->
+
+<service
+    android:name="org.microg.gms.asterism.AsterismApiService"
+    android:exported="true">
+    <intent-filter>
+        <action android:name="com.google.android.gms.asterism.service.START" />
+    </intent-filter>
+</service>
+
+<service
+    android:name="org.microg.gms.constellation.ConstellationService"
+    android:exported="true">
+    <intent-filter>
+        <action android:name="com.google.android.gms.constellation.service.START" />
+    </intent-filter>
+</service>
+
+<!-- The rcs.START action (GmsService.RCS = 189) exposes connectRcs/sendRcsMessage
+     etc. Per phhusson on #2994 these may be legacy while Google Messages drives
+     RCS itself; register a thin stub only if binding it is required. -->
+<service
+    android:name="org.microg.gms.rcs.RcsService"
+    android:exported="true">
+    <intent-filter>
+        <action android:name="com.google.android.gms.rcs.START" />
+    </intent-filter>
+</service>
