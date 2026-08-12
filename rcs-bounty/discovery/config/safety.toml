@@ -1,0 +1,21 @@
+shell_requires_human_approval = true
+operator_registration_requires_human_approval = true
+external_actions_require_human_approval = true
+maximum_wall_seconds = 900
+maximum_job_seconds = 86400
+maximum_output_bytes = 2000000
+maximum_fetch_bytes = 8000000
+maximum_fetch_seconds = 60
+allowed_executables = [
+  "python", "python3", "python3.12", "rg", "git", "sed", "awk", "wc",
+  "head", "tail", "find", "ls", "grep", "sort", "uniq", "cut", "diff",
+  "tar", "gzip", "unzip", "sha256sum", "pip", "pip3", "uv", "make",
+  "nvidia-smi"
+]
+allowed_domains = [
+  "huggingface.co", "hf.co", "github.com", "raw.githubusercontent.com",
+  "api.github.com", "arxiv.org", "zenodo.org", "paperswithcode.com"
+]
+denied_executable_names = ["rm", "sudo", "ssh", "scp", "curl", "wget"]
+denied_git_subcommands = ["clean", "reset"]
+environment_allowlist = ["PATH", "LANG", "LC_ALL", "TMPDIR", "PYTHONPATH", "HOME"]

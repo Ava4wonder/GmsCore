@@ -1,0 +1,14 @@
+[agents.codex]
+kind = "codex"
+argv = ["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--color", "never", "-"]
+timeout_seconds = 900
+
+[agents.claude]
+kind = "claude"
+argv = ["claude", "--print", "--output-format", "text"]
+timeout_seconds = 900
+
+[agents.command]
+kind = "command"
+argv = []
+timeout_seconds = 900

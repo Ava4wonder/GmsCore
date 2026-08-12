@@ -1,0 +1,5 @@
+strategy = "pareto_bandit"
+exploration_weight = 0.35
+novelty_weight = 0.25
+preserve_negative_results = true
+maximum_candidate_slate = 32

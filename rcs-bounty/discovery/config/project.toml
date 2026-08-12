@@ -1,0 +1,6 @@
+marker = "discovery-project/v1"
+phase = "DISCOVERY"
+status = "active"
+default_branch = "main"
+observation_recent_events = 12
+observation_max_records = 24

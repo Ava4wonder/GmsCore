@@ -1,0 +1,11 @@
+enabled = false
+offspring_per_generation = 4
+protected_kernel = [
+  "ledger", "authorization", "artifact_hashing", "schema_validation",
+  "budget_enforcement", "promotion", "rollback"
+]
+evolvable = [
+  "prompts", "workflows", "retrieval", "agent_routing",
+  "search_parameters", "candidate_discovery_py"
+]
+promotion_requires_human = true

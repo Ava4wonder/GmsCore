@@ -1,0 +1,6 @@
+version = "evaluators-v1"
+automatic_operational_evaluation = true
+llm_judges_are_evidence = false
+require_artifact_for_strong_finding = true
+require_survey_for_acquisition = true
+llm_judge_agent = ""

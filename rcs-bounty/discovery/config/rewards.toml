@@ -1,0 +1,13 @@
+version = "reward-v1-heuristic"
+
+[weights]
+information_gain = 1.0
+decision_relevance = 1.0
+discriminative_power = 0.8
+evidence_quality = 0.8
+reproducibility = 0.7
+novelty = 0.4
+goal_progress = 0.8
+cost = -0.2
+unsupported_claims = -1.0
+safety_risk = -2.0
